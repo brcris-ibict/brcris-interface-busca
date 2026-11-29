@@ -348,7 +348,7 @@
   "In selected range": "No recorte selecionado",
   "Publications in year": "Publicações em {{year}}",
   "Last year in range": "Último ano do recorte",
-  "Institutions represented": "Instituições",
+  "Institutions represented": "Instituições representadas",
   "Associated institutions count": "Quantidade de instituições associadas",
   "Predominant type": "Tipo predominante",
   "Share of publications": "{{share}}% das publicações",
@@ -619,5 +619,7 @@
   "Network size 2": "2 instituições",
   "Network size 3-4": "3 a 4 instituições",
   "Network size 5-9": "5 a 9 instituições",
-  "Network size 10+": "10 ou mais instituições"
+  "Network size 10+": "10 ou mais instituições",
+  "A publication may have more than one type": "Uma publicação pode ter mais de um tipo",
+  "Ocorreu um erro ao realizar a consulta. Tente novamente mais tarde.": "Ocorreu um erro ao realizar a consulta. Tente novamente mais tarde."
 }

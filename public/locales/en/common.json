@@ -102,7 +102,7 @@
   "In selected range": "In the selected range",
   "Publications in year": "Publications in {{year}}",
   "Last year in range": "Last year in the range",
-  "Institutions represented": "Institutions",
+  "Institutions represented": "Institutions represented",
   "Associated institutions count": "Number of associated institutions",
   "Predominant type": "Predominant type",
   "Share of publications": "{{share}}% of publications",
@@ -616,5 +616,7 @@
   "Network size 2": "2 institutions",
   "Network size 3-4": "3 to 4 institutions",
   "Network size 5-9": "5 to 9 institutions",
-  "Network size 10+": "10 or more institutions"
+  "Network size 10+": "10 or more institutions",
+  "A publication may have more than one type": "A publication may have more than one type",
+  "Ocorreu um erro ao realizar a consulta. Tente novamente mais tarde.": "An error occurred while performing the query. Please try again later."
 }
