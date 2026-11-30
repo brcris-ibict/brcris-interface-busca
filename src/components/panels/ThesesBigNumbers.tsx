@@ -1,5 +1,5 @@
 import { useTranslation } from "next-i18next";
-import { BookOpenText, Building2, GraduationCap, Newspaper, ScrollText } from "lucide-react";
+import { BookOpenText, Building2, GraduationCap, ScrollText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ThesesSummary } from "../../types/ThesesDashboard";
 import BigNumber from "./BigNumber";
@@ -58,13 +58,6 @@ export default function ThesesBigNumbers({ summary, loading, error }: Props) {
       accent: "slate",
     },
     {
-      title: t("Articles"),
-      value: summary ? formatNumber(summary.articles) : "—",
-      subtitle: t("Articles indexed in BrCris"),
-      icon: Newspaper,
-      accent: "teal",
-    },
-    {
       title: t("Titling institutions"),
       value: summary ? formatNumber(summary.institutions) : "—",
       subtitle: t("Titling institutions caption"),
@@ -76,7 +69,7 @@ export default function ThesesBigNumbers({ summary, loading, error }: Props) {
   return (
     <div className="row g-2 mb-3">
       {cards.map((card) => (
-        <div key={card.title} className="col-12 col-sm-6 col-lg-4 col-xl">
+        <div key={card.title} className="col-12 col-sm-6 col-lg-3">
           <BigNumber
             title={card.title}
             value={card.value}

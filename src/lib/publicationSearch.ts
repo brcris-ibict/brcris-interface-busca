@@ -2,6 +2,15 @@ import type { PublicationsDashboardFilters } from "../types/PublicationsDashboar
 
 export const PUBLICATION_YEAR_FROM = 1960;
 
+/** Tipos com painel próprio (/dashboards/theses) — fora do dash de publicações. */
+export const PUBLICATION_DASHBOARD_EXCLUDED_TYPES = ["Tese", "Dissertação"] as const;
+
+export function publicationTypeExclusionClause(field = "type") {
+  return {
+    terms: { [field]: [...PUBLICATION_DASHBOARD_EXCLUDED_TYPES] },
+  };
+}
+
 // Campos da busca textual. title/author.name são keyword (usados em aggs);
 // o texto analisado fica em *_text (mesmo usado pela busca do portal em configs/Publications.ts).
 // keywords/journal.title/conference.name são keyword: só casam com o valor exato.
@@ -78,6 +87,7 @@ export function buildPublicationQuery(
 ) {
   const bool: Record<string, unknown> = {
     filter: buildPublicationFilterClauses(filters),
+    must_not: [publicationTypeExclusionClause()],
   };
 
   if (search) {

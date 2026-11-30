@@ -5,12 +5,16 @@ import {
   fetchJournalIdentifiersById,
   type JournalIdentifiers,
 } from "../../../services/enrichPublicationIssn";
+import {
+  PUBLICATION_YEAR_FROM,
+  buildPublicationQuery,
+  publicationTypeExclusionClause,
+} from "../../../lib/publicationSearch";
 import type { PublicationsDashboardErrorResponse, PublicationsDashboardFilters, PublicationsDashboardResponse } from "../../../types/PublicationsDashboard";
 
 const client = createElasticsearchClient();
 
 const MAX_FILTER_LENGTH = 200;
-const MIN_PUBLICATION_YEAR = 1960;
 const ARTICLE_PUBLICATION_TYPE = "Artigo";
 
 function getCurrentPublicationYear() {
@@ -111,7 +115,7 @@ function getFilters(req: NextApiRequest): PublicationsDashboardFilters {
 
   }
 
-  if ( filters.publicationDate && Number(filters.publicationDate) < MIN_PUBLICATION_YEAR ) {
+  if ( filters.publicationDate && Number(filters.publicationDate) < PUBLICATION_YEAR_FROM ) {
     throw new InvalidDashboardRequestError(
       "O filtro publicationDate nao pode ser anterior a 1900.",
     );
@@ -119,39 +123,6 @@ function getFilters(req: NextApiRequest): PublicationsDashboardFilters {
   }
 
   return filters;
-
-}
-
-const FILTER_FIELDS: Record<keyof PublicationsDashboardFilters, string> = {
-  publicationDate: "publicationDate",
-  type: "type",
-  language: "language",
-  institution: "sponsorOrgUnit.name",
-};
-
-function buildQuery(filters: PublicationsDashboardFilters) {
-  const currentYear = String(getCurrentPublicationYear());
-
-  const clauses: Record<string, unknown>[] = [
-    {
-      range: {
-        publicationDate: {
-          gte: String(MIN_PUBLICATION_YEAR),
-          lte: currentYear,
-        },
-      },
-    },
-  ];
-
-  ( Object.entries(filters) as [keyof PublicationsDashboardFilters, string][])
-    .filter(([, value]) => value)
-    .forEach(([field, value]) => {
-      clauses.push({
-        term: { [FILTER_FIELDS[field]]: value },
-      });
-    });
-
-  return { bool: { filter: clauses } };
 
 }
 
@@ -195,7 +166,7 @@ export default async function handler(
       index,
       size: 0,
       track_total_hits: true,
-      query: buildQuery(filters),
+      query: buildPublicationQuery(filters),
       aggs: {
         annual: {
           terms: {
@@ -305,11 +276,18 @@ export default async function handler(
           aggs: {
             withoutFutureYears: {
               filter: {
-                range: {
-                  publicationDate: {
-                    gte: String(MIN_PUBLICATION_YEAR),
-                    lte: String(getCurrentPublicationYear()),
-                  },
+                bool: {
+                  filter: [
+                    {
+                      range: {
+                        publicationDate: {
+                          gte: String(PUBLICATION_YEAR_FROM),
+                          lte: String(getCurrentPublicationYear()),
+                        },
+                      },
+                    },
+                  ],
+                  must_not: [publicationTypeExclusionClause()],
                 },
               },
               aggs: {

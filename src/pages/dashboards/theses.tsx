@@ -5,7 +5,6 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useEffect } from "react";
 import PageHeader from "../../components/panels/PageHeader";
 import ThesesBigNumbers from "../../components/panels/ThesesBigNumbers";
-import ArticlesByYearChart from "../../components/panels/ArticlesByYearChart";
 import ThesesByYearChart from "../../components/panels/ThesesByYearChart";
 import ThesesCoursesChart from "../../components/panels/ThesesCoursesChart";
 import ThesesInstitutionsChart from "../../components/panels/ThesesInstitutionsChart";
@@ -51,11 +50,8 @@ export default function ThesesDashboard() {
             />
 
             <div className="row g-3 mb-3">
-              <div className="col-12 col-lg-6">
+              <div className="col-12">
                 <ThesesByYearChart />
-              </div>
-              <div className="col-12 col-lg-6">
-                <ArticlesByYearChart />
               </div>
             </div>
 

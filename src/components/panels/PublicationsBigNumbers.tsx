@@ -1,5 +1,5 @@
 import { useTranslation } from "next-i18next";
-import { Building2, CalendarDays, FileText, Layers3 } from "lucide-react";
+import { CalendarDays, FileText, Layers3 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { PublicationsDashboardSummary } from "../../types/PublicationsDashboard";
 import BigNumber from "./BigNumber";
@@ -51,13 +51,6 @@ export default function PublicationsBigNumbers({ summary, loading, error }: Prop
       accent: "cyan",
     },
     {
-      title: t("Institutions represented"),
-      value: summary ? formatNumber(summary.institutionsCount, locale) : "—",
-      subtitle: t("Associated institutions count"),
-      icon: Building2,
-      accent: "slate",
-    },
-    {
       title: t("Predominant type"),
       value: summary?.predominantType || "—",
       subtitle: summary ? t("Share of publications", {
@@ -71,7 +64,7 @@ export default function PublicationsBigNumbers({ summary, loading, error }: Prop
   return (
     <div className="row g-3 mb-3">
       {cards.map((card) => (
-        <div key={card.title} className="col-12 col-sm-6 col-xl-3">
+        <div key={card.title} className="col-12 col-sm-6 col-xl-4">
           <BigNumber
             title={card.title}
             value={card.value}

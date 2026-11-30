@@ -2,7 +2,6 @@ export type ThesesSummary = {
   total: number;
   dissertations: number;
   theses: number;
-  articles: number;
   institutions: number;
 };
 
@@ -22,16 +21,6 @@ export type ThesisYearPoint = {
 
 export type ThesisByYearResponse = {
   items: ThesisYearPoint[];
-  incompleteYear: number | null;
-};
-
-export type ArticleYearPoint = {
-  year: number;
-  articles: number;
-};
-
-export type ArticlesByYearResponse = {
-  items: ArticleYearPoint[];
   incompleteYear: number | null;
 };
 

@@ -5,7 +5,6 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useCallback, useEffect, useState } from "react";
 import AnnualByTypeDistribution from "../../components/panels/AnnualByTypeDistribution";
 import AnnualDistribution from "../../components/panels/AnnualDistribution";
-import InstitutionDistribution from "../../components/panels/InstitutionDistribution";
 import LanguageDistribution from "../../components/panels/LanguageDistribution";
 import TopJournalsArticlesTable from "../../components/panels/TopJournalsArticlesTable";
 import AuthorsProductionsTable from "../../components/panels/AuthorsProductionsTable";
@@ -156,17 +155,6 @@ export default function Publications() {
                   error={Boolean(error)}
                 />
               </div>
-              <div className="col-12 col-lg-6">
-                <InstitutionDistribution
-                  data={data?.byInstitution ?? []}
-                  totalPublications={data?.total}
-                  publicationsWithoutInstitution={
-                    data?.publicationsWithoutInstitution ?? 0
-                  }
-                  loading={loading}
-                  error={Boolean(error)}
-                />
-              </div>
               {/*
               <div className="col-12 col-lg-6">
                 <JournalQuantifiersTable
@@ -176,12 +164,6 @@ export default function Publications() {
               </div>
               */}
               <div className="col-12 col-lg-6">
-                <AuthorshipTeamSize
-                  filters={filters}
-                  onLoadingChange={(isLoading) => setPanelLoading("teamSize", isLoading)}
-                />
-              </div>
-              <div className="col-12 col-lg-6">
                 <KnowledgeAreasTreemap
                   filters={filters}
                   height={460}
@@ -189,9 +171,15 @@ export default function Publications() {
                 />
               </div>
               <div className="col-12 col-lg-6">
+                <AuthorshipTeamSize
+                  filters={filters}
+                  onLoadingChange={(isLoading) => setPanelLoading("teamSize", isLoading)}
+                />
+              </div>
+              <div className="col-12">
                 <KeywordsHeatmap
                   filters={filters}
-                  height={500}
+                  height={560}
                   onLoadingChange={(isLoading) => setPanelLoading("keywords", isLoading)}
                 />
               </div>

@@ -1,6 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { createElasticsearchClient } from "../../../services/ElasticsearchClient";
 import logger from "../../../services/Logger";
+import {
+  PUBLICATION_YEAR_FROM,
+  buildPublicationQuery,
+} from "../../../lib/publicationSearch";
 import type {
   PublicationsDashboardErrorResponse,
   PublicationsDashboardFilters,
@@ -9,7 +13,6 @@ import type {
 } from "../../../types/PublicationsDashboard";
 
 const client = createElasticsearchClient();
-const YEAR_FROM = 1960;
 const MAX_FILTER_LENGTH = 200;
 const SAMPLE_TARGET = 200_000;
 // Painel interativo: melhor falhar rápido do que segurar os filtros por minutos
@@ -65,7 +68,7 @@ function readFilters(req: NextApiRequest): PublicationsDashboardFilters {
     const year = Number(filters.publicationDate);
     if (
       !/^\d{4}$/.test(filters.publicationDate) ||
-      year < YEAR_FROM ||
+      year < PUBLICATION_YEAR_FROM ||
       year > new Date().getFullYear()
     ) {
       throw new InvalidTeamSizeRequestError("O filtro publicationDate e invalido.");
@@ -73,28 +76,6 @@ function readFilters(req: NextApiRequest): PublicationsDashboardFilters {
   }
 
   return filters;
-}
-
-function buildQuery(filters: PublicationsDashboardFilters) {
-  const clauses: Record<string, unknown>[] = [
-    {
-      range: {
-        publicationDate: {
-          gte: String(YEAR_FROM),
-          lte: String(new Date().getFullYear()),
-        },
-      },
-    },
-  ];
-  if (filters.publicationDate) {
-    clauses.push({ term: { publicationDate: filters.publicationDate } });
-  }
-  if (filters.type) clauses.push({ term: { type: filters.type } });
-  if (filters.language) clauses.push({ term: { language: filters.language } });
-  if (filters.institution) {
-    clauses.push({ term: { "sponsorOrgUnit.name": filters.institution } });
-  }
-  return { bool: { filter: clauses } };
 }
 
 export default async function handler(
@@ -122,7 +103,7 @@ export default async function handler(
   }
 
   try {
-    const query = buildQuery(filters);
+    const query = buildPublicationQuery(filters);
     const { count: total } = await client.count({ index, query }, QUERY_OPTIONS);
     // random_sampler aceita probabilidade < 0.5 ou exatamente 1
     const probability = total > SAMPLE_TARGET * 2 ? SAMPLE_TARGET / total : 1;

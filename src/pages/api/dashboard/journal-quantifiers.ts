@@ -10,6 +10,7 @@ import {
   termsFetchSize,
 } from "../../../lib/serverPagination";
 import { SEARCH_MAX_LENGTH, SEARCH_MIN_LENGTH } from "../../../lib/textSearch";
+import { publicationTypeExclusionClause } from "../../../lib/publicationSearch";
 import type {
   PublicationsDashboardErrorResponse,
   PublicationsJournalQuantifiers,
@@ -120,6 +121,7 @@ export default async function handler(
   const query = {
     bool: {
       filter: filters,
+      must_not: [publicationTypeExclusionClause()],
       ...(search
         ? {
             must: [

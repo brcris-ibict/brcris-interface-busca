@@ -1,14 +1,16 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { createElasticsearchClient } from "../../../services/ElasticsearchClient";
 import logger from "../../../services/Logger";
-import { buildPublicationFilterClauses, buildPublicationSearchClause } from "../../../lib/publicationSearch";
+import {
+  buildPublicationQuery,
+  buildPublicationSearchClause,
+} from "../../../lib/publicationSearch";
 import type { PublicationsDashboardErrorResponse, PublicationsDashboardFilters, PublicationsKeywordHeatmap } from "../../../types/PublicationsDashboard";
 
 const client = createElasticsearchClient();
 const KEYWORD_SIZE = 100;
 // Busca folga no ES para, após unificar variantes, ainda sobrar o top N
 const KEYWORD_FETCH_SIZE = 400;
-const YEAR_FROM = "1960";
 // Recontagem em lotes paralelos: uma consulta única com 100 buscas estoura o timeout
 const RECOUNT_BATCH_SIZE = 25;
 const RECOUNT_OPTIONS = { requestTimeout: 120000, maxRetries: 0 };
@@ -90,7 +92,7 @@ async function countBatch(
       index,
       size: 0,
       track_total_hits: false,
-      query: { bool: { filter: buildPublicationFilterClauses(filters) } },
+      query: buildPublicationQuery(filters),
       aggs: {
         byKeyword: {
           filters: {
@@ -155,29 +157,12 @@ export default async function handler(
     return res.status(500).json({ error: "Servico indisponivel." });
   }
 
-  // Obtém os parâmetros da query string
-  const publicationDate = param(req.query.publicationDate);
-  // Obtém o tipo de publicação
-  const type = param(req.query.type);
-  // Obtém o idioma da publicação
-  const language = param(req.query.language);
-  // Obtém a instituição da publicação
-  const institution = param(req.query.institution);
-  // Obtém o ano atual
-  const yearTo = String(new Date().getFullYear());
-
-  // Cria o array de filtros (mesmo critério da API /publications)
-  const filters: Record<string, unknown>[] = [
-    { range: { publicationDate: { gte: YEAR_FROM, lte: yearTo } } },
-  ];
-
-  // Adiciona os filtros para a data, tipo, idioma e instituição
-  if (publicationDate) filters.push({ term: { publicationDate } });
-  if (type) filters.push({ term: { type } });
-  if (language) filters.push({ term: { language } });
-  if (institution) {
-    filters.push({ term: { "sponsorOrgUnit.name": institution } });
-  }
+  const dashboardFilters: PublicationsDashboardFilters = {
+    publicationDate: param(req.query.publicationDate),
+    type: param(req.query.type),
+    language: param(req.query.language),
+    institution: param(req.query.institution),
+  };
 
   // Realiza a busca nos dados
   try {
@@ -185,7 +170,7 @@ export default async function handler(
       index,
       size: 0,
       track_total_hits: false,
-      query: { bool: { filter: filters } },
+      query: buildPublicationQuery(dashboardFilters),
       aggs: {
         byKeyword: {
           terms: {
@@ -205,7 +190,7 @@ export default async function handler(
     const startedAt = Date.now();
     const items = await countLikePublicationList(
       index,
-      { publicationDate, type, language, institution },
+      dashboardFilters,
       words,
     );
     logger.info(`[keyword-heatmap] recontagem ${Date.now() - startedAt}ms (${words.length} palavras)`);

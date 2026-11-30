@@ -16,7 +16,6 @@ type SummaryAggregations = {
     by_type?: { buckets?: Array<{ key?: string | number; doc_count?: number }> };
     institutions?: { value?: number };
   };
-  articles?: { doc_count?: number };
 };
 
 function bucketCount(
@@ -61,9 +60,6 @@ export default async function handler(
             },
           },
         },
-        articles: {
-          filter: { term: { type: "Artigo" } },
-        },
       },
     });
 
@@ -77,7 +73,6 @@ export default async function handler(
         total: dissertations + theses,
         dissertations,
         theses,
-        articles: aggregations?.articles?.doc_count ?? 0,
         institutions: aggregations?.theses_scope?.institutions?.value ?? 0,
       },
     });
