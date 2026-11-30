@@ -38,7 +38,7 @@ const nodes: IndexNode[] = [
     shape: "circle",
     color: "orange",
     font: {
-      color: "#fff",
+      color: "#111111",
       size: 14,
     },
   },
@@ -53,7 +53,7 @@ const nodes: IndexNode[] = [
     widthConstraint: 110,
     level: 2,
     shape: "circle",
-    color: "#009688",
+    color: "#008276",
     font: {
       color: "#fff",
       size: 14,
@@ -71,7 +71,7 @@ const nodes: IndexNode[] = [
     shape: "circle",
     color: "#FF5757",
     font: {
-      color: "#fff",
+      color: "#111111",
       size: 14,
     },
   },
@@ -103,7 +103,7 @@ const nodes: IndexNode[] = [
     shape: "circle",
     color: "#03a9f4",
     font: {
-      color: "#fff",
+      color: "#111111",
       size: 14,
     },
   },
@@ -119,7 +119,7 @@ const nodes: IndexNode[] = [
     shape: "circle",
     color: "#CB6CE6",
     font: {
-      color: "#fff",
+      color: "#111111",
       size: 14,
     },
   },

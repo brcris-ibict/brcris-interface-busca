@@ -131,13 +131,15 @@
   gap: 12px;
 }
 
-.submitButton:not(:disabled) {
+/* aria-disabled="true": botão indisponível que continua focável (Enviar do
+   ContactForm). Tem o mesmo visual do button[disabled]. */
+.submitButton:not(:disabled):not([aria-disabled="true"]) {
   background-color: #01586b !important;
   border-color: #01586b !important;
   color: #ffffff !important;
 }
 
-.submitButton:not(:disabled):hover {
+.submitButton:not(:disabled):not([aria-disabled="true"]):hover {
   background-color: #014a5a !important;
   border-color: #014a5a !important;
 }
@@ -148,17 +150,25 @@
   box-shadow: none;
 }
 
-:global(button[disabled]).submitButton {
+:global(button[disabled]).submitButton,
+.submitButton[aria-disabled="true"] {
   color: #0f1115 !important;
 }
 
-:global(:root[data-theme="dark"]) .submitButton:not(:disabled) {
+.submitButton[aria-disabled="true"] {
+  background: var(--disabled-color) !important;
+  border-color: var(--disabled-color) !important;
+}
+
+:global(:root[data-theme="dark"])
+  .submitButton:not(:disabled):not([aria-disabled="true"]) {
   background-color: #67c5d8 !important;
   border-color: #67c5d8 !important;
   color: #0f1115 !important;
 }
 
-:global(:root[data-theme="dark"]) .submitButton:not(:disabled):hover {
+:global(:root[data-theme="dark"])
+  .submitButton:not(:disabled):not([aria-disabled="true"]):hover {
   background-color: #9adceb !important;
   border-color: #9adceb !important;
 }

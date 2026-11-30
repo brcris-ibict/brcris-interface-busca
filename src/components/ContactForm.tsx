@@ -11,8 +11,10 @@ function ContactForm() {
   const { locale } = useRouter();
   const { t } = useTranslation("common");
 
+  // A mensagem de resultado fica na tela até a pessoa fechar (ou sair da
+  // página): fechar sozinha em 5 s poderia sumir antes de ser lida.
   const options = {
-    autoClose: true,
+    autoClose: false,
     keepAfterRouteChange: false,
   };
 
@@ -22,12 +24,18 @@ function ContactForm() {
   const [isLoading, setLoading] = useState(false);
   const [captchaCode, setCaptchaCode] = useState("");
   const recaptchaRef = useRef(null);
+  // Envio em andamento. É um ref (e não estado) para barrar na hora um
+  // segundo Enter, antes de o React desenhar a tela de novo.
+  const sendingRef = useRef(false);
 
   const handleSubmit = async (event: any) => {
     event.preventDefault();
-    if (!captchaCode) {
+    // Um segundo envio usaria o mesmo captcha: a API recusa e a tela
+    // mostraria "enviada" e "erro" ao mesmo tempo.
+    if (!captchaCode || sendingRef.current) {
       return;
     }
+    sendingRef.current = true;
     const data = {
       type: "contact",
       name,
@@ -36,6 +44,7 @@ function ContactForm() {
       captcha: captchaCode,
     };
 
+    alertService.clear();
     try {
       setLoading(true);
       const response = await MailService(JSON.stringify(data));
@@ -48,7 +57,10 @@ function ContactForm() {
       } else {
         alertService.error(t("Mail sent error"), options);
       }
+    } catch {
+      alertService.error(t("Mail sent error"), options);
     } finally {
+      sendingRef.current = false;
       setCaptchaCode("");
       // @ts-expect-error
       recaptchaRef.current.reset();
@@ -61,9 +73,22 @@ function ContactForm() {
   };
 
   const PUBLIC_RECAPTCHA_SITE_KEY = process.env.PUBLIC_RECAPTCHA_SITE_KEY || "";
+  // captchaCode vira null quando o captcha expira (react-google-recaptcha).
+  const canSubmit =
+    Boolean(captchaCode) &&
+    name !== "" &&
+    email !== "" &&
+    message !== "" &&
+    !isLoading;
+
   return (
     <div>
       {isLoading ? <Loader /> : ""}
+      {/* Região viva que fica sempre na página (vazia fora do envio): o leitor
+          de tela só anuncia o texto que entra numa região que já existia. */}
+      <div className="visually-hidden" role="status" aria-live="polite">
+        {isLoading ? t("Sending message...") : ""}
+      </div>
       <div className={style.contact}>
         <form
           onSubmit={(event) => {
@@ -130,16 +155,17 @@ function ContactForm() {
               hl={locale === "pt-BR" ? "pt-BR" : "en"}
               onChange={onReCAPTCHAChange}
             />
+            {/* aria-disabled em vez de disabled: o botão continua recebendo
+                foco. Com disabled, o foco saía do botão quando ele desativava
+                depois do envio e caía no início da página. */}
             <button
-              disabled={
-                !(
-                  captchaCode !== "" &&
-                  name !== "" &&
-                  email !== "" &&
-                  message !== ""
-                )
-              }
-              className={`${style.submitButton} btn btn-primary px-4 py-2`}
+              aria-disabled={!canSubmit || undefined}
+              onClick={(event) => {
+                if (!canSubmit) {
+                  event.preventDefault();
+                }
+              }}
+              className={`${style.submitButton} btn btn-primary px-4 py-2${canSubmit ? "" : " disabled"}`}
               type="submit"
             >
               {t("Submit")}

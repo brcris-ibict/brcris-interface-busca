@@ -1096,6 +1096,13 @@ li .sui-result__key:after {
   width: 100%;
 }
 
+.alert-region {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .limit-text-1-line {
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -1261,7 +1268,7 @@ li .sui-result__key:after {
 }
 
 .dashboards .card h2 {
-  color: var(--primary-color);
+  color: var(--heading-color);
 }
 
 .dashboards .card p {
@@ -2190,7 +2197,7 @@ h3.popover-header a {
   padding: 0 0.4rem;
   margin: 0;
   background: var(--bg);
-  color: var(--border-strong);
+  color: var(--heading-color);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
@@ -2200,7 +2207,7 @@ h3.popover-header a {
 
 .brcris-select.is-open .brcris-field__label,
 .brcris-field__control:focus + .brcris-field__label {
-  color: var(--primary-color);
+  color: var(--heading-color);
 }
 
 .brcris-select__value {
@@ -3178,12 +3185,12 @@ h3.popover-header a {
 
 .brcris-panel-table__page-btn:hover:not(:disabled) {
   border-color: var(--secondary-color);
-  color: var(--primary-color);
+  color: var(--heading-color);
 }
 
 .brcris-panel-table__page-btn.is-active {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
+  border-color: var(--heading-color);
+  color: var(--heading-color);
 }
 
 .brcris-panel-table__page-btn:disabled {
