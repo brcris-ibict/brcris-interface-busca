@@ -35,17 +35,17 @@ export default function App() {
         resolvedTheme === "dark"
           ? withBasePath("/logos/logo-ibict-pb.png")
           : withBasePath("/logos/logo-ibict.png"),
-      description: "Logo do IBICT",
+      name: "Ibict",
     },
     {
       url: "http://www.finep.gov.br/",
       path: withBasePath("/logos/finep.png"),
-      description: "Logo do Finep",
+      name: "Finep",
     },
     {
       url: "https://www.fap.df.gov.br/",
       path: withBasePath("/logos/fapdf.png"),
-      description: "Logo do FAPDF",
+      name: "FAPDF",
       class: "minus",
     },
     {
@@ -54,23 +54,23 @@ export default function App() {
         resolvedTheme === "dark"
           ? withBasePath("/logos/logo-fiocruz-pb.png")
           : withBasePath("/logos/fiocruz.png"),
-      description: "Logo da Fiocruz",
+      name: "Fiocruz",
     },
     {
       url: "https://www.gov.br/cnpq/pt-br",
       path: withBasePath("/logos/cnpq.png"),
-      description: "Logo do CNPq",
+      name: "CNPq",
     },
     {
       url: "https://www.fundep.ufmg.br/",
       path: withBasePath("/logos/fundep.png"),
-      description: "Logo do FUNDEP",
+      name: "FUNDEP",
       class: "minus",
     },
     {
       url: "https://www.lareferencia.info/pt/",
       path: withBasePath("/logos/lareferencia.png"),
-      description: "Logo do LA Referencia",
+      name: "LA Referencia",
     },
   ];
 
@@ -218,9 +218,16 @@ export default function App() {
           <div className="partners">
             {partners.map((partner, index) => (
               <div key={index} className={partner.class}>
-                <a href={partner.url} target="_blank" rel="noreferrer">
+                <a
+                  href={partner.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t("{{name}} (opens in a new tab)", {
+                    name: partner.name,
+                  })}
+                >
                   <picture>
-                    <img src={partner.path} alt={partner.description} />
+                    <img src={partner.path} alt="" />
                   </picture>
                 </a>
               </div>

@@ -1,11 +1,16 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useRouter } from "next/router";
+import { useTranslation } from "next-i18next";
 import PropTypes from "prop-types";
 import { useEffect, useRef, useState } from "react";
 
 import { AlertType, alertService } from "../services/AlertService";
 
 export { Alert };
+
+// Elementos que podem receber o foco pelo teclado.
+const FOCUSABLE_SELECTOR =
+  'a[href], button, input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])';
 
 Alert.propTypes = {
   id: PropTypes.string,
@@ -19,7 +24,9 @@ Alert.defaultProps = {
 
 function Alert({ id, fade }: any) {
   const mounted = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const { t } = useTranslation("common");
   const [alerts, setAlerts] = useState([]);
 
   useEffect(() => {
@@ -72,8 +79,33 @@ function Alert({ id, fade }: any) {
     });
   }
 
+  // Se o foco está no alerta que vai sair (a pessoa apertou "Fechar"), passa
+  // o foco para o próximo controle depois dele, dentro do mesmo modal quando
+  // houver. Sem isso o foco cai no início da página.
+  function moveFocusOutOf(alert: any) {
+    const element = containerRef.current?.querySelector(
+      `[data-alert-id="${alert.itemId}"]`,
+    );
+    if (!element || !element.contains(document.activeElement)) return;
+
+    const scope = element.closest('[role="dialog"], .modal') ?? document.body;
+    const candidates = scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+    for (const candidate of Array.from(candidates)) {
+      const isAfter =
+        element.compareDocumentPosition(candidate) &
+        Node.DOCUMENT_POSITION_FOLLOWING;
+      if (!isAfter || element.contains(candidate) || candidate.tabIndex < 0) {
+        continue;
+      }
+      candidate.focus();
+      if (document.activeElement === candidate) return;
+    }
+  }
+
   function removeAlert(alert: any) {
     if (!mounted.current) return;
+
+    moveFocusOutOf(alert);
 
     if (fade) {
       // fade out alert
@@ -116,25 +148,57 @@ function Alert({ id, fade }: any) {
     return classes.join(" ");
   }
 
-  if (!alerts.length) return null;
-
   type Alert = {
     message: string;
+    type: string;
   };
 
+  // A região viva fica sempre no DOM (mesmo vazia) para o leitor de tela
+  // anunciar a mensagem quando ela é inserida. Erros usam role="alert"
+  // (anúncio imediato); as demais mensagens usam role="status".
   return (
-    <div className="alert-container">
-      {alerts.map((alert: Alert) => (
-        <div key={alert.message} className={cssClasses(alert)}>
-          <div dangerouslySetInnerHTML={{ __html: alert.message }}></div>
-          <button
-            type="button"
-            className="btn-close"
-            data-bs-dismiss="alert"
-            aria-label="Close"
-          ></button>
-        </div>
-      ))}
+    <div
+      ref={containerRef}
+      className={alerts.length ? "alert-container" : undefined}
+    >
+      <div
+        className="alert-region"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {alerts
+          .filter((alert: Alert) => alert.type !== AlertType.Error)
+          .map((alert: Alert) => renderAlert(alert))}
+      </div>
+      <div
+        className="alert-region"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+      >
+        {alerts
+          .filter((alert: Alert) => alert.type === AlertType.Error)
+          .map((alert: Alert) => renderAlert(alert))}
+      </div>
     </div>
   );
+
+  function renderAlert(alert: any) {
+    return (
+      <div
+        key={alert.itemId ?? alert.message}
+        data-alert-id={alert.itemId}
+        className={cssClasses(alert)}
+      >
+        <div dangerouslySetInnerHTML={{ __html: alert.message }}></div>
+        <button
+          type="button"
+          className="btn-close"
+          aria-label={t("Close")}
+          onClick={() => removeAlert(alert)}
+        ></button>
+      </div>
+    );
+  }
 }

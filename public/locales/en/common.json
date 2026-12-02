@@ -635,5 +635,7 @@
   "Network size 5-9": "5 to 9 institutions",
   "Network size 10+": "10 or more institutions",
   "A publication may have more than one type": "A publication may have more than one type",
-  "Ocorreu um erro ao realizar a consulta. Tente novamente mais tarde.": "An error occurred while performing the query. Please try again later."
+  "Ocorreu um erro ao realizar a consulta. Tente novamente mais tarde.": "An error occurred while performing the query. Please try again later.",
+  "{{name}} (opens in a new tab)": "{{name}} (opens in a new tab)",
+  "Sending message...": "Sending message..."
 }

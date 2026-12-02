@@ -1096,6 +1096,13 @@ li .sui-result__key:after {
   width: 100%;
 }
 
+.alert-region {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .limit-text-1-line {
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -1261,7 +1268,7 @@ li .sui-result__key:after {
 }
 
 .dashboards .card h2 {
-  color: var(--primary-color);
+  color: var(--heading-color);
 }
 
 .dashboards .card p {
@@ -2190,7 +2197,7 @@ h3.popover-header a {
   padding: 0 0.4rem;
   margin: 0;
   background: var(--bg);
-  color: var(--border-strong);
+  color: var(--heading-color);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
@@ -2200,7 +2207,7 @@ h3.popover-header a {
 
 .brcris-select.is-open .brcris-field__label,
 .brcris-field__control:focus + .brcris-field__label {
-  color: var(--primary-color);
+  color: var(--heading-color);
 }
 
 .brcris-select__value {
@@ -2284,8 +2291,9 @@ h3.popover-header a {
   background: var(--bg-hover);
 }
 
+/* #89: --heading-color garante 4,5:1 também sobre o fundo do realce. */
 .brcris-select__option.is-selected {
-  color: var(--primary-color);
+  color: var(--heading-color);
   font-weight: 600;
 }
 
@@ -2915,10 +2923,10 @@ h3.popover-header a {
   max-width: 100%;
   margin: 0.4rem 0 0 12px;
   padding: 0.15rem 0.25rem 0.15rem 0.6rem;
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--heading-color);
   border-radius: 999px;
   background: var(--bg-hover);
-  color: var(--primary-color);
+  color: var(--heading-color); /* #89: contraste de 4,5:1 */
   font-size: 0.72rem;
   font-weight: 600;
   line-height: 1.3;
@@ -3045,9 +3053,15 @@ h3.popover-header a {
   flex-shrink: 0;
 }
 
+/* #89: coluna ordenada e hover com pelo menos 4,5:1 nos dois temas. */
 .brcris-panel-table__sort-btn:hover,
 .brcris-panel-table__sort-btn.is-active {
-  color: var(--primary-color);
+  color: var(--heading-color);
+}
+
+:root[data-theme="dark"] .brcris-panel-table__sort-btn:hover,
+:root[data-theme="dark"] .brcris-panel-table__sort-btn.is-active {
+  color: #67c5d8;
 }
 
 .brcris-panel-table__table th.is-numeric .brcris-panel-table__sort-btn {
@@ -3178,12 +3192,12 @@ h3.popover-header a {
 
 .brcris-panel-table__page-btn:hover:not(:disabled) {
   border-color: var(--secondary-color);
-  color: var(--primary-color);
+  color: var(--heading-color);
 }
 
 .brcris-panel-table__page-btn.is-active {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
+  border-color: var(--heading-color);
+  color: var(--heading-color);
 }
 
 .brcris-panel-table__page-btn:disabled {
