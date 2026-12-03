@@ -166,7 +166,7 @@ img {
   max-height: 100%;
 }
 
-nav.navbar-expand-lg {
+header.navbar-expand-lg {
   padding-left: 0;
   padding-right: 0;
   z-index: 999;
@@ -2169,9 +2169,12 @@ h3.popover-header a {
   border-color: var(--secondary-color);
 }
 
-// Sobrescreve o button[disabled] global (fundo azul com !important)
+// Sobrescreve o button[disabled] global (fundo azul com !important).
+// O filtro usa aria-disabled para manter o foco enquanto carrega (#89).
 .brcris-select .brcris-field__control:disabled,
-.brcris-select .brcris-field__control:disabled:hover {
+.brcris-select .brcris-field__control:disabled:hover,
+.brcris-select .brcris-field__control[aria-disabled="true"],
+.brcris-select .brcris-field__control[aria-disabled="true"]:hover {
   background: var(--bg-card) !important;
   border-color: var(--border-color) !important;
   opacity: 1 !important;

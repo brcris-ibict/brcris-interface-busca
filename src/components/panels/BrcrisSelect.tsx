@@ -33,6 +33,7 @@ export default function BrcrisSelect({
 }: Props) {
   const { t } = useTranslation("common");
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -79,10 +80,17 @@ export default function BrcrisSelect({
     if (disabled) setOpen(false);
   }, [disabled]);
 
+  // #89: ao fechar pelo teclado ou escolhendo uma opção, o foco volta para o
+  // botão do filtro. Sem isso o campo de busca do menu sai da tela com o
+  // foco e ele cai no início da página.
+  const closeAndFocusTrigger = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
   const selectOption = (nextValue: string) => {
     onChange(nextValue);
-    setOpen(false);
-
+    closeAndFocusTrigger();
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -102,7 +110,7 @@ export default function BrcrisSelect({
 
     if (event.key === "Escape") {
       event.preventDefault();
-      setOpen(false);
+      closeAndFocusTrigger();
       return;
     }
 
@@ -140,16 +148,36 @@ export default function BrcrisSelect({
       className={`brcris-field brcris-select ${open ? "is-open" : ""}${disabled ? " is-disabled" : ""}`}
       ref={rootRef}
       onKeyDown={handleKeyDown}
+      onBlur={(event) => {
+        // Fecha o menu quando o Tab leva o foco para fora do filtro. Um
+        // clique em área sem foco manda o foco para um ancestral (o <main>
+        // tem tabIndex=-1) ou para lugar nenhum: nesses casos quem decide é
+        // o mousedown acima.
+        const root = rootRef.current;
+        const next = event.relatedTarget as Node | null;
+        if (
+          open &&
+          root &&
+          next &&
+          !root.contains(next) &&
+          !next.contains(root)
+        ) {
+          setOpen(false);
+        }
+      }}
     >
+      {/* aria-disabled em vez de disabled: os filtros ficam bloqueados
+          enquanto os dados carregam, logo depois da escolha. Com disabled,
+          o botão perdia o foco nesse momento e ele caía no início da página. */}
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         className="brcris-field__control"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={`${id}-listbox`}
-        aria-disabled={disabled}
-        disabled={disabled}
+        aria-disabled={disabled || undefined}
         onClick={() => {
           if (disabled) return;
           setOpen((prev) => !prev);

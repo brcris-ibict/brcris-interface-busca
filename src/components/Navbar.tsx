@@ -81,8 +81,10 @@ function Navbar() {
   const getNavLinkClassName = (href: string) =>
     isNavItemActive(href) ? "nav-link active" : "nav-link";
 
+  // #93: o <header> expõe a região "banner" com as marcas; o <nav> fica só
+  // com os links e controles de navegação (menu, idioma e tema).
   return (
-    <nav className="navbar navbar-expand-lg py-0">
+    <header className="navbar navbar-expand-lg py-0">
       <div className="container-fluid d-flex">
         <div className="flex-nowrap d-flex align-items-end flex-justify-content-between gap-3 ms-md-5">
           <a
@@ -123,7 +125,11 @@ function Navbar() {
             <span className="navbar-toggler-icon"></span>
           </button>
         </div>
-        <div className="collapse navbar-collapse ms-md-4" id="navbarNav">
+        <nav
+          className="collapse navbar-collapse ms-md-4"
+          id="navbarNav"
+          aria-label={t("Main navigation")}
+        >
           <div className="navbar-nav me-auto mb-2 mb-lg-0"></div>
 
           <ul className="navbar-nav nav nav-tabs">
@@ -289,9 +295,9 @@ function Navbar() {
               </div>
             </li>
           </ul>
-        </div>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }
 
