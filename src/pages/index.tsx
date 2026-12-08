@@ -28,6 +28,8 @@ export default function App() {
   const { t } = useTranslation(["common"]);
   const { resolvedTheme } = useTheme();
 
+  // Nome oficial por extenso e sigla: é o que o leitor de tela anuncia no
+  // link (a logo tem alt vazio). Nomes próprios, iguais em PT-BR e EN.
   const partners = [
     {
       url: "https://www.gov.br/ibict/pt-br",
@@ -35,17 +37,17 @@ export default function App() {
         resolvedTheme === "dark"
           ? withBasePath("/logos/logo-ibict-pb.png")
           : withBasePath("/logos/logo-ibict.png"),
-      name: "Ibict",
+      name: "Instituto Brasileiro de Informação em Ciência e Tecnologia (Ibict)",
     },
     {
       url: "http://www.finep.gov.br/",
       path: withBasePath("/logos/finep.png"),
-      name: "Finep",
+      name: "Financiadora de Estudos e Projetos (Finep)",
     },
     {
       url: "https://www.fap.df.gov.br/",
       path: withBasePath("/logos/fapdf.png"),
-      name: "FAPDF",
+      name: "Fundação de Apoio à Pesquisa do Distrito Federal (FAPDF)",
       class: "minus",
     },
     {
@@ -54,23 +56,23 @@ export default function App() {
         resolvedTheme === "dark"
           ? withBasePath("/logos/logo-fiocruz-pb.png")
           : withBasePath("/logos/fiocruz.png"),
-      name: "Fiocruz",
+      name: "Fundação Oswaldo Cruz (Fiocruz)",
     },
     {
       url: "https://www.gov.br/cnpq/pt-br",
       path: withBasePath("/logos/cnpq.png"),
-      name: "CNPq",
+      name: "Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq)",
     },
     {
       url: "https://www.fundep.ufmg.br/",
       path: withBasePath("/logos/fundep.png"),
-      name: "FUNDEP",
+      name: "Fundação de Desenvolvimento da Pesquisa (Fundep)",
       class: "minus",
     },
     {
       url: "https://www.lareferencia.info/pt/",
       path: withBasePath("/logos/lareferencia.png"),
-      name: "LA Referencia",
+      name: "Red Federada de Repositorios Institucionales de Publicaciones Científicas (LA Referencia)",
     },
   ];
 
