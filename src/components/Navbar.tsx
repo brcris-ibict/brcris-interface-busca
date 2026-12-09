@@ -231,7 +231,6 @@ function Navbar() {
                     aria-label={t(`${themeLabel}, interface theme`)}
                     aria-expanded={themeMenuOpen}
                     aria-controls="theme-preference-menu"
-                    title={t("Theme mode")}
                     onClick={() => setThemeMenuOpen((open) => !open)}
                   >
                     {themeIcon}
