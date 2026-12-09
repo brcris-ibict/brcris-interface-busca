@@ -7,6 +7,38 @@
   margin-bottom: 0.35rem;
   font-weight: 600;
 }
+
+/* Finalidade do canal de contato, logo abaixo do título. */
+.contactIntro {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--text-color);
+}
+
+/* Erro de formato do e-mail: texto (não só cor) ligado ao campo por
+   aria-describedby. */
+.fieldError {
+  margin: 0.35rem 0 0;
+  color: #b3261e;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.contact :global(.form-control[aria-invalid="true"]) {
+  border-color: #b3261e;
+}
+
+:global(:root[data-theme="dark"]) .fieldError {
+  color: #ffb4ab;
+}
+
+:global(:root[data-theme="dark"])
+  .contact
+  :global(.form-control[aria-invalid="true"]) {
+  border-color: #ffb4ab;
+}
+
 .contactUs {
   display: flex;
   justify-content: center;
