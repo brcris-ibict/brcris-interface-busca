@@ -1,70 +1,79 @@
-.updateTrigger {
+/* Bloco com a data (informação) e o botão que abre os detalhes (ação). */
+.updateInfo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  height: 46px;
-  padding: 0 14px;
+  gap: 6px 14px;
+  padding: 8px 8px 8px 14px;
   background: var(--bg);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   color: var(--text-color);
   font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
   box-sizing: border-box;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+}
+
+/* Seletor composto para não herdar o tamanho de "p" do bloco da página
+   inicial (Home.module.css: .info p). */
+.updateInfo .updateText {
+  display: flex;
+  font-size: inherit;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.updateInfo .updateText svg {
+  flex-shrink: 0;
+  color: #01586b;
+}
+
+.updateTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #01586b;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .updateTrigger:hover {
   background: var(--bg-hover);
-  border-color: var(--border-dark-color);
+  color: #014a5a;
 }
 
 .updateTrigger:focus-visible {
   outline: 2px solid #01586b;
-  outline-offset: 3px;
-}
-
-.updateTriggerContent {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.updateTriggerContent svg {
-  flex-shrink: 0;
-  color: #01586b;
-}
-
-.updateTriggerText {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.updateTriggerText strong {
-  color: #01586b;
-  font-weight: 700;
+  outline-offset: 2px;
 }
 
 .updateTriggerChevron {
   flex-shrink: 0;
-  color: #01586b;
+}
+
+:global(:root[data-theme="dark"]) .updateInfo .updateText svg,
+:global(:root[data-theme="dark"]) .updateTrigger {
+  color: #67c5d8;
+}
+
+:global(:root[data-theme="dark"]) .updateTrigger:hover {
+  color: #9adceb;
 }
 
 :global(:root[data-theme="dark"]) .updateTrigger:focus-visible {
   outline-color: #67c5d8;
-}
-
-:global(:root[data-theme="dark"]) .updateTriggerContent svg,
-:global(:root[data-theme="dark"]) .updateTriggerText strong,
-:global(:root[data-theme="dark"]) .updateTriggerChevron {
-  color: #67c5d8;
 }
 
 .modalBackdrop {

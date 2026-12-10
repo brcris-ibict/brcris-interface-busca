@@ -4,6 +4,7 @@ import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { Alert } from "../components/Alert";
 import ContactForm from "../components/ContactForm";
+import style from "../styles/Form.module.css";
 
 type Props = {};
 // or getServerSideProps: GetServerSideProps<Props> = async ({ locale })
@@ -26,6 +27,13 @@ export default function Contact() {
             <div className="page-title">
               <h1 className="text-center">{t("ContactUs")}</h1>
             </div>
+            {/* Finalidade do canal, logo abaixo do título. Sem prazo de
+                resposta: não há prazo institucional definido. */}
+            <p className={style.contactIntro}>
+              {t(
+                "Send questions, suggestions, or report issues related to BrCris.",
+              )}
+            </p>
             <div className="row justify-content-center my-5 mx-0 mx-md-5">
               <div className="col-md-8">
                 <Alert />

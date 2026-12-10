@@ -379,6 +379,29 @@ main {
   color: #0f1115 !important;
 }
 
+/* Orientação e ajuda da busca da página inicial: texto visível fora do
+   placeholder, para não sumir durante a digitação nem ser cortado. */
+.search-guidance {
+  margin: 0 0 0.75rem;
+  text-align: center;
+  color: var(--text-color);
+}
+
+.search-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+  padding: 0 16px;
+  font-size: 0.9rem;
+  color: var(--text-secondary-color);
+}
+
+.search-help p {
+  margin: 0;
+}
+
 .page-search .sui-facet-view-more {
   color: var(--bs-link-color);
 }
@@ -1362,7 +1385,15 @@ legend {
 }
 
 #partners h2 {
-  margin: 2rem 0;
+  margin: 2rem 0 0.75rem;
+}
+
+.partners-intro {
+  max-width: 720px;
+  margin: 0 auto 2rem;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--text-color);
 }
 
 footer {

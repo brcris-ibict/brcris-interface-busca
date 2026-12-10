@@ -73,9 +73,21 @@ const proxy = async (req: NextApiRequest, res: NextApiResponse) => {
       ? fields.type[0]
       : fields.type || "contact";
 
-    if (!name || !email || !captcha) {
+    // No contato, Nome, E-mail e Mensagem são obrigatórios, como na
+    // interface (rótulos "(obrigatório)"). O relato de erro segue as
+    // regras de antes.
+    if (!name || !email || !captcha || (type === "contact" && !description)) {
       return res.status(400).json({
         message: "Campos obrigatórios não preenchidos",
+      });
+    }
+
+    // Só barra o que não pode ser e-mail (sem "@" ou com espaço). Mais
+    // permissiva que o type="email" da interface, para não recusar
+    // endereços válidos.
+    if (!/^[^\s@]+@[^\s@]+$/.test(String(email))) {
+      return res.status(400).json({
+        message: "E-mail inválido",
       });
     }
 

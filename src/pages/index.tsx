@@ -17,6 +17,10 @@ import styles from "../styles/Home.module.css";
 
 type Props = {};
 
+// Mínimo de caracteres para buscar (ignorando espaços nas pontas). O texto de
+// ajuda usa o mesmo valor, para a instrução não divergir da validação.
+const MIN_SEARCH_LENGTH = 3;
+
 export const getStaticProps: GetStaticProps<Props> = async ({ locale }) => ({
   props: {
     ...(await serverSideTranslations(locale ?? "en", ["common", "navbar"])),
@@ -28,6 +32,8 @@ export default function App() {
   const { t } = useTranslation(["common"]);
   const { resolvedTheme } = useTheme();
 
+  // Nome oficial por extenso e sigla: é o que o leitor de tela anuncia no
+  // link (a logo tem alt vazio). Nomes próprios, iguais em PT-BR e EN.
   const partners = [
     {
       url: "https://www.gov.br/ibict/pt-br",
@@ -35,17 +41,17 @@ export default function App() {
         resolvedTheme === "dark"
           ? withBasePath("/logos/logo-ibict-pb.png")
           : withBasePath("/logos/logo-ibict.png"),
-      name: "Ibict",
+      name: "Instituto Brasileiro de Informação em Ciência e Tecnologia (Ibict)",
     },
     {
       url: "http://www.finep.gov.br/",
       path: withBasePath("/logos/finep.png"),
-      name: "Finep",
+      name: "Financiadora de Estudos e Projetos (Finep)",
     },
     {
       url: "https://www.fap.df.gov.br/",
       path: withBasePath("/logos/fapdf.png"),
-      name: "FAPDF",
+      name: "Fundação de Apoio à Pesquisa do Distrito Federal (FAPDF)",
       class: "minus",
     },
     {
@@ -54,23 +60,23 @@ export default function App() {
         resolvedTheme === "dark"
           ? withBasePath("/logos/logo-fiocruz-pb.png")
           : withBasePath("/logos/fiocruz.png"),
-      name: "Fiocruz",
+      name: "Fundação Oswaldo Cruz (Fiocruz)",
     },
     {
       url: "https://www.gov.br/cnpq/pt-br",
       path: withBasePath("/logos/cnpq.png"),
-      name: "CNPq",
+      name: "Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq)",
     },
     {
       url: "https://www.fundep.ufmg.br/",
       path: withBasePath("/logos/fundep.png"),
-      name: "FUNDEP",
+      name: "Fundação de Desenvolvimento da Pesquisa (Fundep)",
       class: "minus",
     },
     {
       url: "https://www.lareferencia.info/pt/",
       path: withBasePath("/logos/lareferencia.png"),
-      name: "LA Referencia",
+      name: "Red Federada de Repositorios Institucionales de Publicaciones Científicas (LA Referencia)",
     },
   ];
 
@@ -94,7 +100,17 @@ export default function App() {
 
     localStorage.removeItem(indexLabel);
 
-    getIndexStats(indexLabel, setDocsCount);
+    // O total aparece ao lado do nome da entidade: some enquanto carrega e
+    // ignora respostas de uma entidade já trocada, para não mostrar o total
+    // de uma com o nome de outra.
+    let active = true;
+    setDocsCount("");
+    getIndexStats(indexLabel, (count) => {
+      if (active) setDocsCount(count);
+    });
+    return () => {
+      active = false;
+    };
   }, [indexLabel]);
   return (
     <>
@@ -119,6 +135,12 @@ export default function App() {
               "Search in the Brazilian Scientific Research Information Ecosystem",
             )}
           </h2>
+
+          <p className="search-guidance">
+            {t(
+              "Enter a term and select the type of information you want to search for.",
+            )}
+          </p>
 
           <form
             className="form-search"
@@ -157,23 +179,39 @@ export default function App() {
                 type="search"
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
-                placeholder={`${t(
-                  "Enter at least 3 characters and search among",
-                )} ${t("numberFormat", {
-                  value: docsCount,
-                })} ${t(indexLabel)}`}
+                placeholder={t("Enter a search term")}
+                aria-describedby="home-search-help"
               />
             </div>
 
             <button
               type="submit"
-              disabled={term?.trim().length < 3}
+              disabled={term?.trim().length < MIN_SEARCH_LENGTH}
               className="btn btn-primary search-button"
-              title={t("Search") || "Search"}
             >
-              <Search /> {t("Search")}
+              <Search aria-hidden="true" /> {t("Search")}
             </button>
           </form>
+
+          {/* Regra mínima e total ficam fora do placeholder: continuam
+              visíveis durante a digitação. A regra é a descrição do campo. */}
+          <div className="search-help">
+            <p id="home-search-help">
+              {t("Enter at least {{count}} characters to search.", {
+                count: MIN_SEARCH_LENGTH,
+              })}
+            </p>
+            {/* Se a API falhar, a contagem vem vazia/indefinida: some em vez
+                de mostrar "NaN". */}
+            {docsCount !== "" && Number.isFinite(Number(docsCount)) && (
+              <p>
+                {t("{{total}} {{entity}} available to search", {
+                  total: t("numberFormat", { value: docsCount }),
+                  entity: t(indexLabel).toLocaleLowerCase(router.locale),
+                })}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -214,6 +252,11 @@ export default function App() {
 
         <section id="partners" className="container-fluid">
           <h2 className="text-center">{t("BrCris Partners")}</h2>
+          <p className="partners-intro">
+            {t(
+              "BrCris relies on the collaboration of the institutions below for its development and maintenance.",
+            )}
+          </p>
 
           <div className="partners">
             {partners.map((partner, index) => (

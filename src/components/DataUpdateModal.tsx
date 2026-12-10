@@ -9,14 +9,24 @@ interface UpdateModalProps {
   width?: string;
 }
 
+// Mês da última carga dos dados no BrCris (não é a data de deploy). Atualizar
+// a cada nova carga; é a única fonte da data mostrada no aviso e no modal.
+const DATA_UPDATE = { year: 2026, month: 10 };
+
 export default function DataUpdateModal({ width }: UpdateModalProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
-  const { t } = useTranslation();
-  const updateDate = "10/2026";
+  const { t, i18n } = useTranslation();
+  // Mês/ano escrito por extenso no idioma da interface ("outubro de 2026",
+  // "October 2026"). UTC evita que o fuso desloque o mês.
+  const updateDate = new Intl.DateTimeFormat(i18n.language || "pt-BR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(Date.UTC(DATA_UPDATE.year, DATA_UPDATE.month - 1, 1));
 
   useEffect(() => {
     if (!open) {
@@ -62,31 +72,29 @@ export default function DataUpdateModal({ width }: UpdateModalProps) {
 
   return (
     <>
-      <button
-        ref={triggerRef}
-        className={styles.updateTrigger}
-        type="button"
-        onClick={() => setOpen(true)}
-        style={{ width }}
-        aria-label={t("Update: {{date}}, view data sources and collection dates", {
-          date: updateDate,
-        })}
-      >
-        <span className={styles.updateTriggerContent}>
+      {/* A data é informação (texto); o botão ao lado é só a ação de abrir os
+          detalhes. O nome acessível do botão é o próprio texto visível. */}
+      <div className={styles.updateInfo} style={{ width }}>
+        <p className={styles.updateText}>
           <DatabaseBackup size={20} strokeWidth={1.8} aria-hidden="true" />
+          <span>{t("Last data update: {{date}}", { date: updateDate })}</span>
+        </p>
 
-          <span className={styles.updateTriggerText}>
-            <strong>{t("Update")}:</strong> {updateDate}
-          </span>
-        </span>
-
-        <ChevronRight
-          size={18}
-          strokeWidth={2}
-          className={styles.updateTriggerChevron}
-          aria-hidden="true"
-        />
-      </button>
+        <button
+          ref={triggerRef}
+          className={styles.updateTrigger}
+          type="button"
+          onClick={() => setOpen(true)}
+        >
+          {t("View data update details")}
+          <ChevronRight
+            size={18}
+            strokeWidth={2}
+            className={styles.updateTriggerChevron}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
 
       {open && (
         <div className={styles.modalBackdrop} onClick={() => setOpen(false)}>
@@ -110,7 +118,7 @@ export default function DataUpdateModal({ width }: UpdateModalProps) {
                   </h2>
 
                   <p className={styles.modalSubtitle}>
-                    {t("Update")}: {updateDate}
+                    {t("Last data update: {{date}}", { date: updateDate })}
                   </p>
                 </div>
               </div>
@@ -137,8 +145,7 @@ export default function DataUpdateModal({ width }: UpdateModalProps) {
                 <RefreshCw size={18} strokeWidth={1.8} />
 
                 <span>
-                  <strong>{t("Last load in BrCris")}:</strong>{" "}
-                  {t("october of 2026")}
+                  <strong>{t("Last load in BrCris")}:</strong> {updateDate}
                 </span>
               </div>
 
