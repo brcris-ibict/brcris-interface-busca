@@ -103,7 +103,7 @@ export default function GroupsByYearChart({ height = 360 }: Props) {
           return [
             `<strong>${heading}</strong>`,
             t("Research groups by creation year tooltip", {
-              count: formatNumber(item.count),
+              created: formatNumber(item.count),
               cumulative: formatNumber(item.cumulative),
             }),
           ].join("<br/>");

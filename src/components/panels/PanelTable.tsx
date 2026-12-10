@@ -25,7 +25,7 @@ export type PanelTableColumn<T> = {
   sortable?: boolean;
   sortAs?: "text" | "number";
   format?: (value: string | number, row: T, locale: string) => ReactNode;
-  title?: (row: T) => string;
+  title?: (row: T) => string | undefined;
 };
 
 // Props do componente

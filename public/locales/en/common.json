@@ -176,7 +176,7 @@
   "Equipment": "Equipment",
   "Research groups by creation year": "Research groups by creation year",
   "Research groups by creation year caption": "Groups created between {{from}} and {{to}}. The peak was {{peakYear}}, with {{peak}}. Total with a reported creation year: {{total}}.",
-  "Research groups by creation year tooltip": "{{count}} created that year · {{cumulative}} cumulative",
+  "Research groups by creation year tooltip": "{{created}} created that year · {{cumulative}} cumulative",
   "Groups created": "Groups created",
   "Cumulative groups": "Cumulative",
   "Research groups by knowledge area": "Research groups by knowledge area",
