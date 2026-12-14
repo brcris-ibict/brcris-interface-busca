@@ -1365,6 +1365,15 @@ li .sui-result__key:after {
   color: #67c5d8;
 }
 
+/* Introdução curta logo abaixo do título da página (Equipe, Painéis). */
+.page-intro {
+  max-width: 720px;
+  margin: 0 auto 1.5rem;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--text-color);
+}
+
 .team span {
   font-size: 0.9rem;
   color: var(--text-secondary-color);

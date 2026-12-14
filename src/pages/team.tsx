@@ -47,6 +47,11 @@ export default function Team() {
           <div className="page-title">
             <h1>{t("Team")}</h1>
           </div>
+          <p className="page-intro">
+            {t(
+              "Meet the people who contribute or have contributed to the development and maintenance of the BrCris platform.",
+            )}
+          </p>
           <ul
             className="nav nav-tabs d-flex justify-content-center"
             id="teamTab"
@@ -62,7 +67,7 @@ export default function Team() {
                 aria-controls="current"
                 aria-selected="true"
               >
-                {t("Current")}
+                {t("Current team")}
               </button>
             </li>
             <li className="nav-item" role="presentation">
@@ -76,7 +81,7 @@ export default function Team() {
                 aria-controls="egress"
                 aria-selected="false"
               >
-                {t("Egress")}
+                {t("Former team members")}
               </button>
             </li>
           </ul>

@@ -238,12 +238,9 @@ export default function App() {
                 gap: "12px",
               }}
             >
-              <Link
-                className={styles.moreLink}
-                href="/about"
-                aria-label={t("Learn more about BrCris")}
-              >
-                {t("Learn more")}
+              {/* O texto visível já diz o destino: dispensa aria-label. */}
+              <Link className={styles.moreLink} href="/about">
+                {t("Learn more about BrCris")}
               </Link>
               <DataUpdateModal />
             </div>
