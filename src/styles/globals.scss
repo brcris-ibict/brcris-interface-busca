@@ -1374,6 +1374,17 @@ li .sui-result__key:after {
   color: var(--text-color);
 }
 
+/* Links no meio do texto da FAQ: cor com contraste mínimo de 4,5:1 nos dois
+   temas e sublinhado, para não dependerem só da cor. */
+.faq-content a:not(.btn) {
+  color: var(--heading-color);
+  text-decoration: underline;
+}
+
+:root[data-theme="dark"] .faq-content a:not(.btn) {
+  color: var(--bs-link-color);
+}
+
 .team span {
   font-size: 0.9rem;
   color: var(--text-secondary-color);

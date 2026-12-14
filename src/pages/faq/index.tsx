@@ -67,7 +67,7 @@ export default function FaqPage() {
           </div>
         </div>
       </header>
-      <div className="container">
+      <div className="container faq-content">
         <h2 id="about" className="h4">
           1. {t("About BrCris")}
         </h2>
