@@ -1381,6 +1381,15 @@ li .sui-result__key:after {
   color: var(--text-color);
 }
 
+/* Destino de "Voltar ao topo" na FAQ: fica abaixo do cabeçalho fixo. */
+#top {
+  scroll-margin-top: 130px;
+}
+
+#top:focus {
+  outline: none;
+}
+
 /* Links no meio do texto da FAQ: cor com contraste mínimo de 4,5:1 nos dois
    temas e sublinhado, para não dependerem só da cor. */
 .faq-content a:not(.btn) {

@@ -52,7 +52,9 @@ export default function FaqPage() {
 
       <header>
         <div className="container py-3 d-flex align-items-center justify-content-between flex-wrap">
-          <div className="flex-grow-1 text-center" id="top">
+          {/* tabIndex -1: "Voltar ao topo" leva o foco até aqui, e o próximo
+              Tab segue para "Expandir tudo" em vez do início da página. */}
+          <div className="flex-grow-1 text-center" id="top" tabIndex={-1}>
             <h1 className="m-0">{t("Frequently Asked Questions")}</h1>
           </div>
           <div>
