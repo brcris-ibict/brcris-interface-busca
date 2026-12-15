@@ -137,9 +137,11 @@
   flex-shrink: 0;
 }
 
+/* #01586b (claro) e #67c5d8 (escuro): mesmas cores do menu, acima de 4,5:1
+   sobre os fundos da janela. var(--primary-color) ficava em 4,33:1. */
 .modalTitle {
   margin: 0;
-  color: var(--primary-color);
+  color: #01586b;
   font-size: 1.08rem;
   font-weight: 700;
 }
@@ -217,7 +219,7 @@
 }
 
 .modalMeta strong {
-  color: var(--primary-color);
+  color: #01586b;
 }
 
 .modalButton {
@@ -227,8 +229,8 @@
   min-height: 40px;
   padding: 0 14px;
   border-radius: 7px;
-  background: var(--primary-color);
-  color: var(--text-on-dark);
+  background: #01586b;
+  color: #ffffff;
   font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
@@ -236,5 +238,21 @@
 }
 
 .modalButton:hover {
-  background: var(--secondary-color);
+  background: #014a5a;
+  color: #ffffff;
+}
+
+:global(:root[data-theme="dark"]) .modalTitle,
+:global(:root[data-theme="dark"]) .modalMeta strong {
+  color: #67c5d8;
+}
+
+:global(:root[data-theme="dark"]) .modalButton {
+  background: #67c5d8;
+  color: #0f1115;
+}
+
+:global(:root[data-theme="dark"]) .modalButton:hover {
+  background: #9adceb;
+  color: #0f1115;
 }

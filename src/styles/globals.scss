@@ -387,6 +387,13 @@ main {
   color: var(--text-color);
 }
 
+/* Placeholder da busca no tema escuro: o cinza padrão do navegador (#757575)
+   ficava em 3,75:1 sobre o fundo do campo. */
+:root[data-theme="dark"] #home-search::placeholder {
+  color: var(--text-secondary-color);
+  opacity: 1;
+}
+
 .search-help {
   display: flex;
   flex-wrap: wrap;
