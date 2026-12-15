@@ -2332,6 +2332,13 @@ h3.popover-header a {
   font-size: 0.8rem;
 }
 
+// "Buscar" na lista aberta do filtro: a cor padrão do navegador (#757575)
+// fica abaixo de 4,5:1 nos dois temas (#89).
+.brcris-select__search input::placeholder {
+  color: var(--text-secondary-color);
+  opacity: 1;
+}
+
 .brcris-select__options {
   display: flex;
   flex-direction: column;
@@ -2912,9 +2919,11 @@ h3.popover-header a {
   font-size: 0.82rem;
 }
 
+// Sem transparência: com 0.8 o texto de exemplo ficava em 4,35:1 no tema
+// claro (#89).
 .brcris-table-search__input::placeholder {
   color: var(--text-secondary-color);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .brcris-table-search__clear {
@@ -3536,7 +3545,9 @@ h3.popover-header a {
 
   &:hover,
   &:focus {
-    background-color: #01586b;
+    // !important: a regra geral .btn-outline-secondary:hover pinta o fundo de
+    // #0ea5b7 com !important, e o texto branco nele fica em 2,96:1 (#58).
+    background-color: #01586b !important;
     border-color: #01586b !important;
     color: #ffffff !important;
   }
