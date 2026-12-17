@@ -50,6 +50,7 @@ function buildUrl(filters: PublicationsDashboardFilters) {
 
   const query = params.toString();
 
+  // Hook para carregar os dados do gráfico
   return query
     ? withBasePath(`/api/dashboard/keyword-heatmap?${query}`)
     : withBasePath("/api/dashboard/keyword-heatmap");

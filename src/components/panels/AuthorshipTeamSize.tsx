@@ -52,10 +52,14 @@ const MIN_INSIDE_PIE_LABEL_SHARE = 3;
 
 function buildUrl(filters: PublicationsDashboardFilters) {
   const params = new URLSearchParams();
+
   Object.entries(filters).forEach(([field, value]) => {
     if (value) params.set(field, value);
   });
+
   const query = params.toString();
+
+  // Hook para carregar os dados do gráfico
   return query
     ? withBasePath(`/api/dashboard/authorship-team-size?${query}`)
     : withBasePath("/api/dashboard/authorship-team-size");
@@ -251,10 +255,13 @@ export default function AuthorshipTeamSize({ filters, height = 410, onLoadingCha
       count: band.count,
       share: Number(share(band.count, withAuthors).toFixed(1)),
     }));
+    
     if (withoutAuthors > 0) {
       rows.push({ band: t("Without authorship"), count: withoutAuthors, share: "" });
     }
+
     return rows;
+
   }, [bands, withAuthors, withoutAuthors, t]);
 
   return (

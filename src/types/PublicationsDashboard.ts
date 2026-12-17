@@ -122,21 +122,40 @@ export type PublicationsDashboardSummary = {
   predominantTypeShare: number;
 };
 
-export type PublicationsDashboardResponse = {
-  total: number;
-  publicationsWithoutInstitution: number;
-  publicationsWithoutLanguage: number;
-  summary: PublicationsDashboardSummary;
-  annual: PublicationsByYearPoint[];
-  annualByType: PublicationsAnnualByTypePoint[];
-  byType: PublicationsByTypePoint[];
-  byLanguage: PublicationsByLanguagePoint[];
-  byInstitution: PublicationsByInstitutionPoint[];
-  topJournalsArticles: PublicationsTopJournalsArticles;
-  authors: PublicationsAuthors;
-  filterOptions: PublicationsDashboardFilterOptions;
-};
-
 export type PublicationsDashboardErrorResponse = {
   error: string;
 };
+
+export type PublicationsFilterOptionsResponse = PublicationsDashboardFilterOptions;
+
+export type PublicationsSummaryResponse = {
+  summary: PublicationsDashboardSummary;
+};
+
+export type PublicationsByYearResponse = {
+  items: PublicationsByYearPoint[];
+};
+
+export type PublicationsByYearTypeResponse = {
+  items: PublicationsAnnualByTypePoint[];
+};
+
+export type PublicationsByTypeResponse = {
+  total: number;
+  items: PublicationsByTypePoint[];
+};
+
+export type PublicationsByLanguageResponse = {
+  total: number;
+  publicationsWithoutLanguage: number;
+  items: PublicationsByLanguagePoint[];
+};
+
+export type PublicationsByInstitutionResponse = {
+  total: number;
+  publicationsWithoutInstitution: number;
+  items: PublicationsByInstitutionPoint[];
+};
+
+export type PublicationsTopJournalsResponse = PublicationsTopJournalsArticles;
+export type PublicationsAuthorsResponse = PublicationsAuthors;

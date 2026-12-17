@@ -1,16 +1,19 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "next-i18next";
+import useRequest from "../../hooks/useRequest";
+import useFilterLoadingReport from "../../hooks/useFilterLoadingReport";
+import { buildPublicationDashboardUrl } from "../../lib/publicationDashboardApi";
 import type {
+  PublicationsDashboardFilters,
   PublicationsTopJournalPoint,
-  PublicationsTopJournalsArticles,
+  PublicationsTopJournalsResponse,
 } from "../../types/PublicationsDashboard";
 import PanelTable, { type PanelTableColumn } from "./PanelTable";
 
 // Props do componente
 type Props = {
-  data?: PublicationsTopJournalsArticles;
-  loading: boolean;
-  error: boolean;
+  filters: PublicationsDashboardFilters;
+  onLoadingChange?: (loading: boolean) => void;
 };
 
 function formatNumber(value: number, locale: string) {
@@ -26,11 +29,25 @@ function formatShare(value: number, locale: string) {
 }
 
 export default function TopJournalsArticlesTable({
-  data,
-  loading,
-  error,
+  filters,
+  onLoadingChange,
 }: Props) {
   const { t } = useTranslation("common");
+  const { data, loading, error, get } = useRequest<PublicationsTopJournalsResponse>();
+
+  // Hook para atualizar o estado de carregamento do filtro
+  useFilterLoadingReport(filters, loading, onLoadingChange);
+
+  // Hook para carregar os dados da tabela
+  useEffect(() => {
+    get(
+      buildPublicationDashboardUrl(
+        "/api/dashboard/publications-top-journals",
+        filters,
+      ),
+    );
+  }, [filters, get]);
+
   const items = data?.items ?? [];
 
   const columns = useMemo<PanelTableColumn<PublicationsTopJournalPoint>[]>(
@@ -70,7 +87,8 @@ export default function TopJournalsArticlesTable({
         accessor: (row) => row.share,
         align: "right",
         sortAs: "number",
-        format: (value, _row, locale) => `${formatShare(Number(value), locale)}%`,
+        format: (value, _row, locale) =>
+          `${formatShare(Number(value), locale)}%`,
       },
     ],
     [t],
@@ -84,7 +102,7 @@ export default function TopJournalsArticlesTable({
       columns={columns}
       getRowKey={(row) => `${row.rank}-${row.journal}`}
       loading={loading}
-      error={error}
+      error={Boolean(error)}
       initialSortKey="count"
       initialSortDirection="desc"
       exportFilename="veiculos-de-publicacao"

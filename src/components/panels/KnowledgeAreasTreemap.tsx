@@ -77,7 +77,8 @@ function buildUrl(parent: string | null, filters: PublicationsDashboardFilters) 
     if (value) params.set(field, value);
   });
   const query = params.toString();
-
+  
+  // Hook para carregar os dados do gráfico
   return withBasePath(`/api/dashboard/knowledge-areas${query ? `?${query}` : ""}`);
 
 }
@@ -238,11 +239,15 @@ export default function KnowledgeAreasTreemap({ filters, height = 380, onLoading
     if (index < 0) {
       pendingFocusRef.current = { parent: null, target: parentParts[0] ?? null };
       setParent(null);
+
       return;
+
     }
+
     const nextParent = parentParts.slice(0, index + 1).join(PATH_SEPARATOR);
     pendingFocusRef.current = { parent: nextParent, target: parentParts[index + 1] ?? null };
     setParent(nextParent);
+
   }, [parentParts]);
 
   const goBack = useCallback(() => {

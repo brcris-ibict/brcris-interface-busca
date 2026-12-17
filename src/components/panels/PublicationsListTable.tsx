@@ -39,6 +39,7 @@ function buildUrl(
     knownTotal,
     { q: search },
   );
+  // Hook para carregar os dados da tabela
   return withBasePath(`/api/dashboard/publication-list?${params.toString()}`);
 }
 

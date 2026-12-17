@@ -1,10 +1,16 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "next-i18next";
 import type { ECharts, EChartsOption } from "echarts";
 import dynamic from "next/dynamic";
 import { BarChart3, ChartArea, LineChart } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
-import type { PublicationsAnnualByTypePoint } from "../../types/PublicationsDashboard";
+import useRequest from "../../hooks/useRequest";
+import useFilterLoadingReport from "../../hooks/useFilterLoadingReport";
+import { buildPublicationDashboardUrl } from "../../lib/publicationDashboardApi";
+import type {
+  PublicationsByYearTypeResponse,
+  PublicationsDashboardFilters,
+} from "../../types/PublicationsDashboard";
 import ChartExportMenu from "./ChartExportMenu";
 import ChartFeedback from "./ChartFeedback";
 import { getPublicationTypeStyle } from "./publicationsChartConfig";
@@ -27,22 +33,36 @@ const TOGGLES: {
 
 // Props do componente
 type Props = {
-  data: PublicationsAnnualByTypePoint[];
-  loading: boolean;
-  error: boolean;
+  filters: PublicationsDashboardFilters;
   height?: number;
+  onLoadingChange?: (loading: boolean) => void;
 };
 
 export default function AnnualByTypeDistribution({
-  data,
-  loading,
-  error,
+  filters,
   height = 320,
+  onLoadingChange,
 }: Props) {
   const { t } = useTranslation("common");
   const { resolvedTheme } = useTheme();
+  const { data: response, loading, error, get } = useRequest<PublicationsByYearTypeResponse>();
+
+  // Hook para atualizar o estado de carregamento do filtro
+  useFilterLoadingReport(filters, loading, onLoadingChange);
+
   const [chartKind, setChartKind] = useState<ChartKind>("bar");
   const chartRef = useRef<ECharts | null>(null);
+  const data = response?.items ?? [];
+
+  // Hook para carregar os dados do gráfico
+  useEffect(() => {
+    get(
+      buildPublicationDashboardUrl(
+        "/api/dashboard/publications-by-year-type",
+        filters,
+      ),
+    );
+  }, [filters, get]);
 
   const handleChartReady = useCallback((chart: ECharts | null) => {
     chartRef.current = chart;
@@ -199,7 +219,7 @@ export default function AnnualByTypeDistribution({
             filename="publicacoes-anuais-por-tipo"
             columns={exportColumns}
             rows={exportRows}
-            disabled={loading || error || empty}
+            disabled={loading || Boolean(error) || empty}
             getChart={() => chartRef.current}
             imageTitle={t("Annual distribution by type")}
           />
@@ -210,7 +230,7 @@ export default function AnnualByTypeDistribution({
         <ChartFeedback
           height={height}
           loading={loading}
-          error={error}
+          error={Boolean(error)}
           empty={empty}
         />
         {!loading && !error && !empty ? (

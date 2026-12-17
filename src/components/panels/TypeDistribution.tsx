@@ -1,15 +1,29 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "next-i18next";
 import type { ECharts, EChartsOption } from "echarts";
 import dynamic from "next/dynamic";
 import { ChartBar, ChartPie } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
-import type { PublicationsByTypePoint } from "../../types/PublicationsDashboard";
+import useRequest from "../../hooks/useRequest";
+import useFilterLoadingReport from "../../hooks/useFilterLoadingReport";
+import { buildPublicationDashboardUrl } from "../../lib/publicationDashboardApi";
+import type {
+  PublicationsByTypePoint,
+  PublicationsByTypeResponse,
+  PublicationsDashboardFilters,
+} from "../../types/PublicationsDashboard";
 import ChartExportMenu from "./ChartExportMenu";
 import ChartFeedback from "./ChartFeedback";
 import { getSequentialSliceStyle, sequentialLabelColor } from "./publicationsChartConfig";
 
 const EChart = dynamic(() => import("./EChart"), { ssr: false });
+
+const EMPTY_FILTERS: PublicationsDashboardFilters = {
+  publicationDate: "",
+  type: "",
+  language: "",
+  institution: "",
+};
 
 // Tipos de gráficos disponíveis
 type ChartKind = "pie" | "bar";
@@ -24,13 +38,15 @@ const TOGGLES: {
   { kind: "bar", Icon: ChartBar, labelKey: "Chart horizontal bars" },
 ];
 
-// Props do componente
+// Props: com `filters` busca a própria API; sem filters, usa `data` (ex.: painel People)
 type Props = {
-  data: PublicationsByTypePoint[];
+  filters?: PublicationsDashboardFilters;
+  data?: PublicationsByTypePoint[];
   totalPublications?: number;
-  loading: boolean;
-  error: boolean;
+  loading?: boolean;
+  error?: boolean;
   height?: number;
+  onLoadingChange?: (loading: boolean) => void;
 };
 
 // Função responsável por calcular o percentual de uma quantidade em relação a um total
@@ -40,16 +56,39 @@ function percentOfTotal(count: number, total: number) {
 }
 
 export default function TypeDistribution({
-  data,
+  filters,
+  data: externalData,
   totalPublications: _totalPublications,
-  loading,
-  error,
+  loading: externalLoading = false,
+  error: externalError = false,
   height = 380,
+  onLoadingChange,
 }: Props) {
   const { t } = useTranslation("common");
   const { resolvedTheme } = useTheme();
+  const selfFetch = Boolean(filters);
+  const { data: response, loading: fetchLoading, error: fetchError, get } = useRequest<PublicationsByTypeResponse>();
+  useFilterLoadingReport(
+    filters ?? EMPTY_FILTERS,
+    selfFetch ? fetchLoading : false,
+    selfFetch ? onLoadingChange : undefined,
+  );
   const [chartKind, setChartKind] = useState<ChartKind>("pie");
   const chartRef = useRef<ECharts | null>(null);
+  const data = selfFetch ? (response?.items ?? []) : (externalData ?? []);
+  const loading = selfFetch ? fetchLoading : externalLoading;
+  const error = selfFetch ? Boolean(fetchError) : externalError;
+
+  // Hook para carregar os dados do gráfico
+  useEffect(() => {
+    if (!filters) return;
+    get(
+      buildPublicationDashboardUrl(
+        "/api/dashboard/publications-by-type",
+        filters,
+      ),
+    );
+  }, [filters, get]);
 
   const handleChartReady = useCallback((chart: ECharts | null) => {
     chartRef.current = chart;
@@ -293,7 +332,7 @@ export default function TypeDistribution({
             filename="publicacoes-por-tipo"
             columns={exportColumns}
             rows={exportRows}
-            disabled={loading || error || data.length === 0}
+            disabled={loading || Boolean(error) || data.length === 0}
             getChart={() => chartRef.current}
             imageTitle={t("Document typology")}
           />
@@ -304,7 +343,7 @@ export default function TypeDistribution({
         <ChartFeedback
           height={height}
           loading={loading}
-          error={error}
+          error={Boolean(error)}
           empty={data.length === 0}
         />
         {!loading && !error && data.length > 0 ? (

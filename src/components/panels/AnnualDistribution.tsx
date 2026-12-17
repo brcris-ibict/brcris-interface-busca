@@ -1,10 +1,16 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "next-i18next";
 import type { ECharts, EChartsOption } from "echarts";
 import dynamic from "next/dynamic";
 import { BarChart3, ChartArea, LineChart } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
-import type { PublicationsByYearPoint } from "../../types/PublicationsDashboard";
+import useRequest from "../../hooks/useRequest";
+import useFilterLoadingReport from "../../hooks/useFilterLoadingReport";
+import { buildPublicationDashboardUrl } from "../../lib/publicationDashboardApi";
+import type {
+  PublicationsByYearResponse,
+  PublicationsDashboardFilters,
+} from "../../types/PublicationsDashboard";
 import ChartExportMenu from "./ChartExportMenu";
 import ChartFeedback from "./ChartFeedback";
 import {
@@ -30,22 +36,32 @@ const TOGGLES: {
 
 // Props do componente
 type Props = {
-  data: PublicationsByYearPoint[];
-  loading: boolean;
-  error: boolean;
+  filters: PublicationsDashboardFilters;
   height?: number;
+  onLoadingChange?: (loading: boolean) => void;
 };
 
 export default function AnnualDistribution({
-  data,
-  loading,
-  error,
+  filters,
   height = 360,
+  onLoadingChange,
 }: Props) {
   const { t } = useTranslation("common");
   const { resolvedTheme } = useTheme();
+  const { data: response, loading, error, get } = useRequest<PublicationsByYearResponse>();
+  useFilterLoadingReport(filters, loading, onLoadingChange);
   const [chartKind, setChartKind] = useState<ChartKind>("bar");
   const chartRef = useRef<ECharts | null>(null);
+  const data = response?.items ?? [];
+
+  useEffect(() => {
+    get(
+      buildPublicationDashboardUrl(
+        "/api/dashboard/publications-by-year",
+        filters,
+      ),
+    );
+  }, [filters, get]);
 
   const handleChartReady = useCallback((chart: ECharts | null) => {
     chartRef.current = chart;
@@ -170,7 +186,7 @@ export default function AnnualDistribution({
             filename="publicacoes-anuais"
             columns={exportColumns}
             rows={exportRows}
-            disabled={loading || error || data.length === 0}
+            disabled={loading || Boolean(error) || data.length === 0}
             getChart={() => chartRef.current}
             imageTitle={t("Annual publications by type")}
           />
@@ -181,7 +197,7 @@ export default function AnnualDistribution({
         <ChartFeedback
           height={height}
           loading={loading}
-          error={error}
+          error={Boolean(error)}
           empty={data.length === 0}
         />
         {!loading && !error && data.length > 0 ? (

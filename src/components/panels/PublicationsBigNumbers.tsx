@@ -1,14 +1,20 @@
+import { useEffect } from "react";
 import { useTranslation } from "next-i18next";
 import { CalendarDays, FileText, Layers3 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { PublicationsDashboardSummary } from "../../types/PublicationsDashboard";
+import useRequest from "../../hooks/useRequest";
+import useFilterLoadingReport from "../../hooks/useFilterLoadingReport";
+import { buildPublicationDashboardUrl } from "../../lib/publicationDashboardApi";
+import type {
+  PublicationsDashboardFilters,
+  PublicationsSummaryResponse,
+} from "../../types/PublicationsDashboard";
 import BigNumber from "./BigNumber";
 import type { BigNumberAccent } from "./BigNumber";
 
 type Props = {
-  summary?: PublicationsDashboardSummary;
-  loading: boolean;
-  error: boolean;
+  filters: PublicationsDashboardFilters;
+  onLoadingChange?: (loading: boolean) => void;
 };
 
 function formatNumber(value: number, locale: string) {
@@ -24,10 +30,26 @@ function formatPercent(value: number, locale: string) {
 
 }
 
-export default function PublicationsBigNumbers({ summary, loading, error }: Props) {
+export default function PublicationsBigNumbers({
+  filters,
+  onLoadingChange,
+}: Props) {
   const { t, i18n } = useTranslation("common");
   const locale = i18n.language || "pt-BR";
   const loadingLabel = t("Loading dashboard data");
+  const { data, loading, error, get } = useRequest<PublicationsSummaryResponse>();
+  useFilterLoadingReport(filters, loading, onLoadingChange);
+
+  useEffect(() => {
+    get(
+      buildPublicationDashboardUrl(
+        "/api/dashboard/publications-summary",
+        filters,
+      ),
+    );
+  }, [filters, get]);
+
+  const summary = data?.summary;
 
   const cards: {
     title: string;
@@ -44,7 +66,9 @@ export default function PublicationsBigNumbers({ summary, loading, error }: Prop
       accent: "teal",
     },
     {
-      title: summary?.lastYear ? t("Publications in year", { year: summary.lastYear }) : t("Publications in year", { year: "—" }),
+      title: summary?.lastYear
+        ? t("Publications in year", { year: summary.lastYear })
+        : t("Publications in year", { year: "—" }),
       value: summary ? formatNumber(summary.lastYearCount, locale) : "—",
       subtitle: t("Last year in range"),
       icon: CalendarDays,
@@ -53,9 +77,11 @@ export default function PublicationsBigNumbers({ summary, loading, error }: Prop
     {
       title: t("Predominant type"),
       value: summary?.predominantType || "—",
-      subtitle: summary ? t("Share of publications", {
+      subtitle: summary
+        ? t("Share of publications", {
             share: formatPercent(summary.predominantTypeShare, locale),
-          }) : t("Share of publications", { share: "—" }),
+          })
+        : t("Share of publications", { share: "—" }),
       icon: Layers3,
       accent: "deep",
     },
@@ -72,7 +98,7 @@ export default function PublicationsBigNumbers({ summary, loading, error }: Prop
             icon={card.icon}
             accent={card.accent}
             loading={loading}
-            error={error}
+            error={Boolean(error)}
             loadingLabel={loadingLabel}
           />
         </div>

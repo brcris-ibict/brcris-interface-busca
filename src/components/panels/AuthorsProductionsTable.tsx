@@ -1,16 +1,19 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "next-i18next";
+import useRequest from "../../hooks/useRequest";
+import useFilterLoadingReport from "../../hooks/useFilterLoadingReport";
+import { buildPublicationDashboardUrl } from "../../lib/publicationDashboardApi";
 import type {
   PublicationsAuthorPoint,
-  PublicationsAuthors,
+  PublicationsAuthorsResponse,
+  PublicationsDashboardFilters,
 } from "../../types/PublicationsDashboard";
 import PanelTable, { type PanelTableColumn } from "./PanelTable";
 
 // Props do componente
 type Props = {
-  data?: PublicationsAuthors;
-  loading: boolean;
-  error: boolean;
+  filters: PublicationsDashboardFilters;
+  onLoadingChange?: (loading: boolean) => void;
 };
 
 // Função responsável por formatar um número em relação ao locale
@@ -19,11 +22,25 @@ function formatNumber(value: number, locale: string) {
 }
 
 export default function AuthorsProductionsTable({
-  data,
-  loading,
-  error,
+  filters,
+  onLoadingChange,
 }: Props) {
   const { t } = useTranslation("common");
+  const { data, loading, error, get } = useRequest<PublicationsAuthorsResponse>();
+
+  // Hook para atualizar o estado de carregamento do filtro
+  useFilterLoadingReport(filters, loading, onLoadingChange);
+
+  // Hook para carregar os dados da tabela
+  useEffect(() => {
+    get(
+      buildPublicationDashboardUrl(
+        "/api/dashboard/publications-top-authors",
+        filters,
+      ),
+    );
+  }, [filters, get]);
+
   const items = data?.items ?? [];
 
   const columns = useMemo<PanelTableColumn<PublicationsAuthorPoint>[]>(
@@ -61,7 +78,7 @@ export default function AuthorsProductionsTable({
       columns={columns}
       getRowKey={(row) => `${row.rank}-${row.author}`}
       loading={loading}
-      error={error}
+      error={Boolean(error)}
       initialSortKey="count"
       initialSortDirection="desc"
       exportFilename="autores"

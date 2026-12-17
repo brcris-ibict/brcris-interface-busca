@@ -4,7 +4,14 @@ import type { ECharts, EChartsOption } from "echarts";
 import dynamic from "next/dynamic";
 import { ChartBar, ChartPie, Plus, RotateCcw } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
-import type { PublicationsByLanguagePoint } from "../../types/PublicationsDashboard";
+import useRequest from "../../hooks/useRequest";
+import useFilterLoadingReport from "../../hooks/useFilterLoadingReport";
+import { buildPublicationDashboardUrl } from "../../lib/publicationDashboardApi";
+import type {
+  PublicationsByLanguagePoint,
+  PublicationsByLanguageResponse,
+  PublicationsDashboardFilters,
+} from "../../types/PublicationsDashboard";
 import ChartExportMenu from "./ChartExportMenu";
 import ChartFeedback from "./ChartFeedback";
 import {
@@ -31,12 +38,9 @@ const TOGGLES: {
 
 // Props do componente
 type Props = {
-  data: PublicationsByLanguagePoint[];
-  totalPublications?: number;
-  publicationsWithoutLanguage?: number;
-  loading: boolean;
-  error: boolean;
+  filters: PublicationsDashboardFilters;
   height?: number;
+  onLoadingChange?: (loading: boolean) => void;
 };
 
 // Dez barras cabem sem scroll; ao carregar mais, o gráfico ultrapassa a área e rola.
@@ -94,18 +98,32 @@ function buildLanguagePieSeries(
 
 // Componente principal
 export default function LanguageDistribution({
-  data,
-  totalPublications,
-  publicationsWithoutLanguage = 0,
-  loading,
-  error,
+  filters,
   height = 380,
+  onLoadingChange,
 }: Props) {
   const { t } = useTranslation("common");
   const { resolvedTheme } = useTheme();
+  const { data: response, loading, error, get } = useRequest<PublicationsByLanguageResponse>();
+  
+  useFilterLoadingReport(filters, loading, onLoadingChange);
+
   const [chartKind, setChartKind] = useState<ChartKind>("bar");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const chartRef = useRef<ECharts | null>(null);
+  const data = response?.items ?? [];
+  const totalPublications = response?.total;
+  const publicationsWithoutLanguage = response?.publicationsWithoutLanguage ?? 0;
+
+  // Hook para carregar os dados do gráfico
+  useEffect(() => {
+    get(
+      buildPublicationDashboardUrl(
+        "/api/dashboard/publications-by-language",
+        filters,
+      ),
+    );
+  }, [filters, get]);
 
   const handleChartReady = useCallback((chart: ECharts | null) => {
     chartRef.current = chart;
@@ -359,7 +377,7 @@ export default function LanguageDistribution({
             filename="publicacoes-por-idioma"
             columns={exportColumns}
             rows={exportRows}
-            disabled={loading || error || !hasChartData}
+            disabled={loading || Boolean(error) || !hasChartData}
             getChart={() => chartRef.current}
             imageTitle={t("Publications by language composition")}
           />
@@ -370,7 +388,7 @@ export default function LanguageDistribution({
         <ChartFeedback
           height={height}
           loading={loading}
-          error={error}
+          error={Boolean(error)}
           empty={!hasChartData}
         />
         {!loading && !error && hasChartData ? (
