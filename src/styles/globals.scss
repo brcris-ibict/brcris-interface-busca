@@ -1080,11 +1080,14 @@ li .sui-result__key:after {
 
 .social-media-icons {
   display: flex;
+  /* #105: com texto ampliado em tela estreita, os ícones passam para a
+     linha de baixo em vez de sair da tela. */
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 2rem;
+  gap: 12px 2rem;
   background-color: var(--bg-footer);
-  height: 48px;
+  min-height: 48px;
 }
 
 .footer {
@@ -1296,7 +1299,10 @@ li .sui-result__key:after {
 }
 
 .dashboards .card {
-  width: 300px;
+  /* #105: em telas de 320px o cartão de 300px mais as margens passava da
+     largura da tela; agora ele encolhe até caber. */
+  width: 100%;
+  max-width: 300px;
   cursor: pointer;
 }
 
@@ -1997,7 +2003,9 @@ h3.popover-header a {
 
   .tablist .nav-tabs .nav-link {
     width: 100%;
-    height: 66px;
+    /* #105: altura mínima, para o nome da aba em duas linhas não vazar
+       sobre a aba de baixo com texto ampliado. */
+    min-height: 66px;
   }
 
   .form-search {
@@ -3668,9 +3676,52 @@ a.btn-link[href="#top"]:focus-visible,
 @media (max-width: 991.98px) {
   .navbar .navbar-collapse.show,
   .navbar .navbar-collapse.collapsing {
-    max-height: calc(100vh - 90px);
-    max-height: calc(100dvh - 90px);
+    max-height: calc(100vh - var(--header-offset, 100px));
+    max-height: calc(100dvh - var(--header-offset, 100px));
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+
+  /* #105: com o tamanho de texto do celular no máximo, os espaços em rem
+     da barra (logos e botão do menu) cresciam junto com o texto e empurravam
+     o botão do menu para fora da tela. A barra só tem imagens e o ícone do
+     menu, então os espaços ficam fixos, com os mesmos valores do tamanho
+     normal. */
+  .navbar > .container-fluid {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* A barra ocupa a largura disponível: em telas mais estreitas que 375px
+     os logos encolhem e o botão do menu continua na borda direita, sem
+     rolagem lateral. */
+  .navbar > .container-fluid > .flex-nowrap {
+    gap: 16px !important;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .navbar .navbar-brand {
+    margin-right: 0;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .navbar-logo .brcris {
+    margin-right: 0;
+  }
+
+  .navbar-toggler {
+    font-size: 20px;
+    padding: 4px 12px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
+/* #105: com texto ampliado, as abas (Equipe e Sobre) ficavam mais estreitas
+   que as próprias palavras e os nomes se sobrepunham; agora cada aba tem ao
+   menos a largura da maior palavra e as abas passam para a linha de baixo. */
+.tablist .nav-tabs .nav-item {
+  min-width: min-content;
 }
