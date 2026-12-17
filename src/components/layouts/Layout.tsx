@@ -142,6 +142,14 @@ export default function Layout({ children }: LayoutProps) {
             (vêm prontas do servidor), mas busca, painéis, filtros, tema e
             formulários não funcionam. O aviso só aparece nesse caso. */}
         <noscript>
+          {/* Sem JavaScript, o Bootstrap não abre nada: o conteúdo recolhido
+              (respostas da FAQ, menu em telas estreitas) fica aberto, e os
+              botões que só funcionam com script ficam escondidos. */}
+          <style>
+            {
+              ".collapse:not(.show){display:block!important}#btnToggle,.navbar-toggler{display:none!important}"
+            }
+          </style>
           <p className="noscript-warning" lang={router.locale}>
             {t(
               "To use the interactive features of the BrCris platform, enable JavaScript in your browser.",
