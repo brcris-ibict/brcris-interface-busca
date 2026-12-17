@@ -35,6 +35,11 @@ export default function Dashboards() {
           <div className="page-title">
             <h1>{t("Dashboards")}</h1>
           </div>
+          <p className="page-intro">
+            {t(
+              "Explore the indicator dashboards of the BrCris platform. Select a category to view the available data and visualizations.",
+            )}
+          </p>
           <div className="dashboards">
             <div className="card text-center p-2">
               <Link href="/dashboards/publications">
@@ -103,7 +108,7 @@ export default function Dashboards() {
             </div>
             <div className="card text-center p-2">
               <Link href="/dashboards/groups">
-                <h2>{t("Research Groups")}</h2>
+                <h2>{t("Research Groups card title")}</h2>
                 <Users width={128} height={128} />
                 <div className="card-body">
                   <p className="card-text">

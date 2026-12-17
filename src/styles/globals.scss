@@ -387,6 +387,13 @@ main {
   color: var(--text-color);
 }
 
+/* Placeholder da busca no tema escuro: o cinza padrão do navegador (#757575)
+   ficava em 3,75:1 sobre o fundo do campo. */
+:root[data-theme="dark"] #home-search::placeholder {
+  color: var(--text-secondary-color);
+  opacity: 1;
+}
+
 .search-help {
   display: flex;
   flex-wrap: wrap;
@@ -501,8 +508,11 @@ a {
   border-radius: 999px;
   background: var(--bg-muted);
   color: var(--text-secondary-color);
-  font-size: 0.6rem;
-  line-height: 1;
+  // #105: era 0.6rem (9,6 px). Em rem, acompanha o zoom e o tamanho de
+  // fonte escolhido no navegador; sem altura fixa, o rótulo não é cortado.
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .theme-toggle-button:hover,
@@ -1070,11 +1080,14 @@ li .sui-result__key:after {
 
 .social-media-icons {
   display: flex;
+  /* #105: com texto ampliado em tela estreita, os ícones passam para a
+     linha de baixo em vez de sair da tela. */
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 2rem;
+  gap: 12px 2rem;
   background-color: var(--bg-footer);
-  height: 48px;
+  min-height: 48px;
 }
 
 .footer {
@@ -1286,7 +1299,10 @@ li .sui-result__key:after {
 }
 
 .dashboards .card {
-  width: 300px;
+  /* #105: em telas de 320px o cartão de 300px mais as margens passava da
+     largura da tela; agora ele encolhe até caber. */
+  width: 100%;
+  max-width: 300px;
   cursor: pointer;
 }
 
@@ -1363,6 +1379,35 @@ li .sui-result__key:after {
 :root[data-theme="dark"] .team-member a:focus,
 :root[data-theme="dark"] .team-member a:focus-visible {
   color: #67c5d8;
+}
+
+/* Introdução curta logo abaixo do título da página (Equipe, Painéis). */
+.page-intro {
+  max-width: 720px;
+  margin: 0 auto 1.5rem;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--text-color);
+}
+
+/* Destino de "Voltar ao topo" na FAQ: fica abaixo do cabeçalho fixo. */
+#top {
+  scroll-margin-top: 130px;
+}
+
+#top:focus {
+  outline: none;
+}
+
+/* Links no meio do texto da FAQ: cor com contraste mínimo de 4,5:1 nos dois
+   temas e sublinhado, para não dependerem só da cor. */
+.faq-content a:not(.btn) {
+  color: var(--heading-color);
+  text-decoration: underline;
+}
+
+:root[data-theme="dark"] .faq-content a:not(.btn) {
+  color: var(--bs-link-color);
 }
 
 .team span {
@@ -1801,9 +1846,18 @@ h3.popover-header a {
       text-decoration: underline;
     }
 
+    // #108: a página atual tem uma barra fixa embaixo, além do negrito.
+    // O hover e o foco só sublinham o texto, então nenhum outro item fica
+    // parecendo a página atual.
     &.active {
       color: #01586b !important;
       font-weight: 700;
+      box-shadow: inset 0 -3px 0 currentColor;
+      // Sem o sublinhado de .nav-tabs .nav-link.active: o sublinhado fica
+      // só para o hover/foco, e a barra só para a página atual.
+      &:not(:hover):not(:focus-visible) {
+        text-decoration: none;
+      }
     }
   }
 
@@ -1949,7 +2003,9 @@ h3.popover-header a {
 
   .tablist .nav-tabs .nav-link {
     width: 100%;
-    height: 66px;
+    /* #105: altura mínima, para o nome da aba em duas linhas não vazar
+       sobre a aba de baixo com texto ampliado. */
+    min-height: 66px;
   }
 
   .form-search {
@@ -2294,6 +2350,13 @@ h3.popover-header a {
   background: transparent;
   color: var(--text-color);
   font-size: 0.8rem;
+}
+
+// "Buscar" na lista aberta do filtro: a cor padrão do navegador (#757575)
+// fica abaixo de 4,5:1 nos dois temas (#89).
+.brcris-select__search input::placeholder {
+  color: var(--text-secondary-color);
+  opacity: 1;
 }
 
 .brcris-select__options {
@@ -2876,9 +2939,11 @@ h3.popover-header a {
   font-size: 0.82rem;
 }
 
+// Sem transparência: com 0.8 o texto de exemplo ficava em 4,35:1 no tema
+// claro (#89).
 .brcris-table-search__input::placeholder {
   color: var(--text-secondary-color);
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .brcris-table-search__clear {
@@ -3500,7 +3565,9 @@ h3.popover-header a {
 
   &:hover,
   &:focus {
-    background-color: #01586b;
+    // !important: a regra geral .btn-outline-secondary:hover pinta o fundo de
+    // #0ea5b7 com !important, e o texto branco nele fica em 2,96:1 (#58).
+    background-color: #01586b !important;
     border-color: #01586b !important;
     color: #ffffff !important;
   }
@@ -3589,4 +3656,72 @@ a.btn-link[href="#top"]:focus-visible,
   &:focus {
     color: #d7c2ff;
   }
+}
+
+// #104: aviso mostrado só quando o JavaScript está desligado (<noscript>).
+.noscript-warning {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid #01586b;
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-color);
+}
+
+// #105: com o menu recolhido (telas estreitas ou zoom de 200%), o cabeçalho é
+// fixo e o menu aberto podia passar da altura da tela; o seletor de tema e o
+// de idioma ficavam fora de alcance, sem rolagem. O menu aberto passa a rolar
+// dentro do espaço que sobra abaixo das marcas.
+@media (max-width: 991.98px) {
+  .navbar .navbar-collapse.show,
+  .navbar .navbar-collapse.collapsing {
+    max-height: calc(100vh - var(--header-offset, 100px));
+    max-height: calc(100dvh - var(--header-offset, 100px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* #105: com o tamanho de texto do celular no máximo, os espaços em rem
+     da barra (logos e botão do menu) cresciam junto com o texto e empurravam
+     o botão do menu para fora da tela. A barra só tem imagens e o ícone do
+     menu, então os espaços ficam fixos, com os mesmos valores do tamanho
+     normal. */
+  .navbar > .container-fluid {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* A barra ocupa a largura disponível: em telas mais estreitas que 375px
+     os logos encolhem e o botão do menu continua na borda direita, sem
+     rolagem lateral. */
+  .navbar > .container-fluid > .flex-nowrap {
+    gap: 16px !important;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .navbar .navbar-brand {
+    margin-right: 0;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .navbar-logo .brcris {
+    margin-right: 0;
+  }
+
+  .navbar-toggler {
+    font-size: 20px;
+    padding: 4px 12px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
+/* #105: com texto ampliado, as abas (Equipe e Sobre) ficavam mais estreitas
+   que as próprias palavras e os nomes se sobrepunham; agora cada aba tem ao
+   menos a largura da maior palavra e as abas passam para a linha de baixo. */
+.tablist .nav-tabs .nav-item {
+  min-width: min-content;
 }

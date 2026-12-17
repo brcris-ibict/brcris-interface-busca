@@ -7,7 +7,12 @@ type Props = {};
 
 export const getStaticProps: GetStaticProps<Props> = async ({ locale }) => ({
   props: {
-    ...(await serverSideTranslations(locale ?? "en", ["navbar", "datasource"])),
+    ...(await serverSideTranslations(locale ?? "en", [
+      "navbar",
+      "datasource",
+      // "common": traduções do caminho de navegação (Início > Fontes de Dados)
+      "common",
+    ])),
   },
 });
 

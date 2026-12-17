@@ -19,6 +19,31 @@ export default function Layout({ children }: LayoutProps) {
   const currentPath = router.asPath;
   const isHomePage = router.pathname === "/";
 
+  // #105: o cabeçalho é fixo e cresce com o texto ampliado no navegador.
+  // O recuo do conteúdo acompanha a altura real dele (antes era 100 px fixos,
+  // e o cabeçalho cobria o caminho de navegação). Com o menu móvel aberto, o
+  // recuo não muda: o menu fica por cima do conteúdo, como antes.
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>("header.navbar");
+    if (!header || typeof ResizeObserver === "undefined") return;
+
+    const update = () => {
+      if (header.querySelector(".navbar-collapse.show, .navbar-collapse.collapsing")) {
+        return;
+      }
+      const height = Math.ceil(header.getBoundingClientRect().height);
+      document.documentElement.style.setProperty(
+        "--header-offset",
+        `${Math.max(100, height + 10)}px`,
+      );
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     let mainFocusedFromSkipLink = false;
 
@@ -110,9 +135,27 @@ export default function Layout({ children }: LayoutProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        style={{ paddingTop: "100px" }}
+        style={{ paddingTop: "var(--header-offset, 100px)" }}
         className={`container-fluid`}
       >
+        {/* #104: sem JavaScript, as páginas institucionais continuam legíveis
+            (vêm prontas do servidor), mas busca, painéis, filtros, tema e
+            formulários não funcionam. O aviso só aparece nesse caso. */}
+        <noscript>
+          {/* Sem JavaScript, o Bootstrap não abre nada: o conteúdo recolhido
+              (respostas da FAQ, menu em telas estreitas) fica aberto, e os
+              botões que só funcionam com script ficam escondidos. */}
+          <style>
+            {
+              ".collapse:not(.show){display:block!important}#btnToggle,.navbar-toggler{display:none!important}"
+            }
+          </style>
+          <p className="noscript-warning" lang={router.locale}>
+            {t(
+              "To use the interactive features of the BrCris platform, enable JavaScript in your browser.",
+            )}
+          </p>
+        </noscript>
         {!isHomePage ? <Breadcrumbs /> : null}
         {children}
       </main>

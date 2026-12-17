@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "next-i18next";
 import {
   ArrowDown,
@@ -25,7 +25,7 @@ export type PanelTableColumn<T> = {
   sortable?: boolean;
   sortAs?: "text" | "number";
   format?: (value: string | number, row: T, locale: string) => ReactNode;
-  title?: (row: T) => string;
+  title?: (row: T) => string | undefined;
 };
 
 // Props do componente
@@ -126,6 +126,12 @@ export default function PanelTable<T>({
   const isServerSearch = (searchMode ?? paginationMode) === "server"; // Busca delegada ao pai (ex.: Elasticsearch)
 
   const [internalPage, setInternalPage] = useState(1); // Página interna
+  // Controle da paginação acionado por último. No modo server a tabela sai da
+  // tela enquanto carrega e o botão focado some; ao voltar, o foco é devolvido
+  // ao controle equivalente em vez de cair no início da página.
+  const paginationRef = useRef<HTMLDivElement>(null);
+  const pendingPageFocus = useRef<"prev" | "next" | "page" | null>(null);
+  const sawPageLoading = useRef(false);
   const [sortKey, setSortKey] = useState(initialSortKey);
   const [sortDirection, setSortDirection] = useState<PanelTableSortDirection>(initialSortDirection);
   const [internalSearch, setInternalSearch] = useState(""); // Termo aplicado no modo client não controlado
@@ -248,10 +254,39 @@ export default function PanelTable<T>({
     return Array.from({ length: end - start + 1 }, (_, i) => start + i);
   }, [page, totalPages]);
 
+  // Devolve o foco à paginação quando ela volta à tela depois do carregamento
+  useEffect(() => {
+    if (!pendingPageFocus.current) return;
+    if (loading) {
+      sawPageLoading.current = true;
+      return;
+    }
+    if (!sawPageLoading.current) return;
+    const nav = paginationRef.current;
+    const target = pendingPageFocus.current;
+    pendingPageFocus.current = null;
+    sawPageLoading.current = false;
+    // Só age se o foco se perdeu (voltou ao body); não tira o foco de quem
+    // já foi para outro controle durante o carregamento.
+    const active = document.activeElement;
+    if (!nav || (active && active !== document.body)) return;
+    const control =
+      target === "page"
+        ? null
+        : nav.querySelector<HTMLButtonElement>(
+            `[data-page-nav="${target}"]:not(:disabled)`,
+          );
+    (control ??
+      nav.querySelector<HTMLButtonElement>('[aria-current="page"]')
+    )?.focus();
+  }, [loading, page]);
+
   // Função auxiliar para ir para uma página
-  function goToPage(next: number) {
+  function goToPage(next: number, control: "prev" | "next" | "page" = "page") {
     // Se estiver no modo server, chama a função de mudança de página
     if (isServer) {
+      pendingPageFocus.current = control;
+      sawPageLoading.current = false;
       onPageChange?.(next);
       return;
     }
@@ -473,13 +508,18 @@ export default function PanelTable<T>({
             </div>
 
             {totalPages > 1 ? (
-              <div className="brcris-panel-table__pagination" role="navigation">
+              <div
+                className="brcris-panel-table__pagination"
+                role="navigation"
+                ref={paginationRef}
+              >
                 <button
                   type="button"
                   className="brcris-panel-table__page-btn"
                   disabled={page <= 1}
                   aria-label={t("Previous page")}
-                  onClick={() => goToPage(Math.max(1, page - 1))}
+                  data-page-nav="prev"
+                  onClick={() => goToPage(Math.max(1, page - 1), "prev")}
                 >
                   <ChevronLeft size={16} />
                 </button>
@@ -542,7 +582,8 @@ export default function PanelTable<T>({
                   className="brcris-panel-table__page-btn"
                   disabled={page >= totalPages}
                   aria-label={t("Next page")}
-                  onClick={() => goToPage(Math.min(totalPages, page + 1))}
+                  data-page-nav="next"
+                  onClick={() => goToPage(Math.min(totalPages, page + 1), "next")}
                 >
                   <ChevronRight size={16} />
                 </button>

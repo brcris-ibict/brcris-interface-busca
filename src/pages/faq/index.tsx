@@ -1,5 +1,6 @@
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
+import Link from "next/link";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { useEffect, useState } from "react";
@@ -51,7 +52,9 @@ export default function FaqPage() {
 
       <header>
         <div className="container py-3 d-flex align-items-center justify-content-between flex-wrap">
-          <div className="flex-grow-1 text-center" id="top">
+          {/* tabIndex -1: "Voltar ao topo" leva o foco até aqui, e o próximo
+              Tab segue para "Expandir tudo" em vez do início da página. */}
+          <div className="flex-grow-1 text-center" id="top" tabIndex={-1}>
             <h1 className="m-0">{t("Frequently Asked Questions")}</h1>
           </div>
           <div>
@@ -66,7 +69,7 @@ export default function FaqPage() {
           </div>
         </div>
       </header>
-      <div className="container">
+      <div className="container faq-content">
         <h2 id="about" className="h4">
           1. {t("About BrCris")}
         </h2>
@@ -343,14 +346,14 @@ export default function FaqPage() {
               </button>
             </h3>
             <div id="q13" className="accordion-collapse collapse">
-              <div
-                className="accordion-body lh-lg"
-                dangerouslySetInnerHTML={{
-                  __html: t(
-                    "Use the support available on the official page (https://brcris.ibict.br/contact). The team responds directly or forwards the request to the technical staff.",
-                  ),
-                }}
-              />
+              {/* Mesmo rótulo e mesmo destino (/contact, no idioma atual) em
+                  todos os acessos ao contato da FAQ. */}
+              <div className="accordion-body lh-lg">
+                {t(
+                  "Send a message through the BrCris platform contact form. The team responds directly or forwards the request to the technical staff.",
+                )}{" "}
+                <Link href="/contact">{t("Contact us")}</Link>
+              </div>
             </div>
           </div>
 
@@ -369,18 +372,10 @@ export default function FaqPage() {
             </h3>
             <div id="q14" className="accordion-collapse collapse">
               <div className="accordion-body lh-lg">
-                {t("Yes. You can send your proposal via the support channel")}{" "}
-                <a
-                  href="https://brcris.ibict.br/contact"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  (https://brcris.ibict.br/contact)
-                </a>
-                ,{" "}
                 {t(
-                  "and the team will evaluate it according to BrCris objectives.",
-                )}
+                  "Yes. You can send your proposal through the contact form, and the team will evaluate it according to BrCris objectives.",
+                )}{" "}
+                <Link href="/contact">{t("Contact us")}</Link>
               </div>
             </div>
           </div>
@@ -431,7 +426,13 @@ export default function FaqPage() {
           </div>
         </div>
 
-        <p className="text-end mt-5">
+        {/* Orientação para dúvidas não respondidas acima. */}
+        <p className="mt-5">
+          {t("Could not find an answer to your question?")}{" "}
+          <Link href="/contact">{t("Contact the BrCris team.")}</Link>
+        </p>
+
+        <p className="text-end mt-3">
           <a href="#top" className="btn btn-link">
             {t("Back to top")}
           </a>
@@ -442,7 +443,7 @@ export default function FaqPage() {
         <div
           className="container small text-muted"
           dangerouslySetInnerHTML={{
-            __html: `© <span id="year">2025</span> BrCris · ${t("Informative content")}. <span class="d-block d-sm-inline"> ${t("Learn more at")} <a href="https://brcris.ibict.br/" target="_blank" rel="noopener noreferrer">brcris.ibict.br</a>.</span>`,
+            __html: `© <span id="year">2025</span> BrCris · ${t("Informative content")}. <span class="d-block d-sm-inline"> ${t("Learn more at")} <a href="https://brcris.ibict.br/" target="_blank" rel="noopener noreferrer">brcris.ibict.br<span class="visually-hidden"> ${t("(opens in a new tab)")}</span></a>.</span>`,
           }}
         />
       </div>

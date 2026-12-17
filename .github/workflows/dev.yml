@@ -19,7 +19,7 @@ env:
 
 jobs:
   dev:
-    runs-on: [self-hosted, Linux, x64, runner-iroxa]
+    runs-on: [self-hosted, Linux, x64, dev]
     environment:
       name: dev
       url: "http://codich1.ibict.br/brcris"
