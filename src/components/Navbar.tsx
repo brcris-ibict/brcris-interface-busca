@@ -73,6 +73,14 @@ function Navbar() {
         : "System";
 
   const changeTo = (lang: string) => lang;
+  // #106: cada idioma aparece no próprio idioma (Português, English), com
+  // lang para o leitor de tela pronunciar certo. O endereço da troca não leva
+  // o "#" da página (por exemplo #main-content depois do link de pular).
+  const LANGUAGE_NAMES: Record<string, string> = {
+    "pt-BR": "Português",
+    en: "English",
+  };
+  const pathWithoutHash = asPath.split("#")[0] || "/";
   const isNavItemActive = (href: string) =>
     href === "/"
       ? pathname === href
@@ -103,12 +111,20 @@ function Navbar() {
             </picture>
           </a>
           <span className="divider"> </span>
-          <Link href="/" className="navbar-brand">
+          {/* #103: a marca leva à página inicial, como o item "Início" do
+              menu. Os dois ficam em regiões diferentes (banner e navegação) e
+              continuam úteis; o nome da marca diz o destino em vez de
+              descrever a imagem. */}
+          <Link
+            href="/"
+            className="navbar-brand"
+            aria-label={t("BrCris — home page")}
+          >
             <picture className="navbar-logo">
               <img
                 className="img-fluid brcris"
                 src={withBasePath("/logos/logo-brcris.png")}
-                alt="logo do brcris"
+                alt=""
               />
             </picture>
           </Link>
@@ -120,7 +136,7 @@ function Navbar() {
             data-bs-target="#navbarNav"
             aria-controls="navbarNav"
             aria-expanded="false"
-            aria-label="Toggle navigation"
+            aria-label={t("Navigation menu")}
           >
             <span className="navbar-toggler-icon"></span>
           </button>
@@ -194,9 +210,11 @@ function Navbar() {
                 >
                   {LANGUAGES?.map((lang) => (
                     <Link
-                      href={asPath}
+                      href={pathWithoutHash}
                       locale={changeTo(lang)}
                       key={lang}
+                      lang={lang}
+                      hrefLang={lang}
                       className={
                         router.locale === lang
                           ? `${dropdownStyle.languageLink} ${dropdownStyle.activeItem}`
@@ -205,7 +223,7 @@ function Navbar() {
                       aria-current={router.locale === lang ? "true" : undefined}
                       onClick={() => setLanguageMenuOpen(false)}
                     >
-                      {t(lang)}
+                      {LANGUAGE_NAMES[lang] || t(lang)}
                     </Link>
                   ))}
                 </div>

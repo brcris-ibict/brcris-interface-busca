@@ -686,5 +686,6 @@
   "Former team members": "Integrantes anteriores",
   "Lattes CV": "Currículo Lattes",
   "Lattes CV of {{name}} (opens in a new tab)": "Currículo Lattes de {{name}} (abre em nova aba)",
-  "Explore the indicator dashboards of the BrCris platform. Select a category to view the available data and visualizations.": "Explore os painéis de indicadores da plataforma BrCris. Selecione uma categoria para consultar os dados e as visualizações disponíveis."
+  "Explore the indicator dashboards of the BrCris platform. Select a category to view the available data and visualizations.": "Explore os painéis de indicadores da plataforma BrCris. Selecione uma categoria para consultar os dados e as visualizações disponíveis.",
+  "(opens in a new tab)": "(abre em nova aba)"
 }

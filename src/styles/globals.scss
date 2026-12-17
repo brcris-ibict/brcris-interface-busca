@@ -508,8 +508,11 @@ a {
   border-radius: 999px;
   background: var(--bg-muted);
   color: var(--text-secondary-color);
-  font-size: 0.6rem;
-  line-height: 1;
+  // #105: era 0.6rem (9,6 px). Em rem, acompanha o zoom e o tamanho de
+  // fonte escolhido no navegador; sem altura fixa, o rótulo não é cortado.
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .theme-toggle-button:hover,
@@ -1837,9 +1840,18 @@ h3.popover-header a {
       text-decoration: underline;
     }
 
+    // #108: a página atual tem uma barra fixa embaixo, além do negrito.
+    // O hover e o foco só sublinham o texto, então nenhum outro item fica
+    // parecendo a página atual.
     &.active {
       color: #01586b !important;
       font-weight: 700;
+      box-shadow: inset 0 -3px 0 currentColor;
+      // Sem o sublinhado de .nav-tabs .nav-link.active: o sublinhado fica
+      // só para o hover/foco, e a barra só para a página atual.
+      &:not(:hover):not(:focus-visible) {
+        text-decoration: none;
+      }
     }
   }
 
@@ -3635,5 +3647,30 @@ a.btn-link[href="#top"]:focus-visible,
   &:hover,
   &:focus {
     color: #d7c2ff;
+  }
+}
+
+// #104: aviso mostrado só quando o JavaScript está desligado (<noscript>).
+.noscript-warning {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid #01586b;
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-color);
+}
+
+// #105: com o menu recolhido (telas estreitas ou zoom de 200%), o cabeçalho é
+// fixo e o menu aberto podia passar da altura da tela; o seletor de tema e o
+// de idioma ficavam fora de alcance, sem rolagem. O menu aberto passa a rolar
+// dentro do espaço que sobra abaixo das marcas.
+@media (max-width: 991.98px) {
+  .navbar .navbar-collapse.show,
+  .navbar .navbar-collapse.collapsing {
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }

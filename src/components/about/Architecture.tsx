@@ -23,15 +23,13 @@ const Architecture = () => {
           "The architecture of BrCris is based on the description and mapping of connections between the different agents of the Brazilian scientific research ecosystem, among which are: researchers, funders, projects, organizations, laboratory and equipment infrastructures and research results (scientific publications, patents, etc.).",
         )}
       </p>
-      <br />
-      <picture className="d-flex justify-content-center">
+      <picture className="d-flex justify-content-center my-4">
         <img
           className="img-fluid"
           src={withBasePath("/images/BrCris_entidades_eng.png")}
           alt="entidades que compõe o BrCris"
         />
       </picture>
-      <br />
       <p>
         <span
           dangerouslySetInnerHTML={{
@@ -43,15 +41,13 @@ const Architecture = () => {
         />
       </p>
 
-      <br />
-      <picture className="d-flex justify-content-center">
+      <picture className="d-flex justify-content-center my-4">
         <img
           className="img-fluid"
           src={withBasePath("/images/ecossistema.jpeg")}
           alt="entidades que compõe o ecossistema do BrCris"
         />
       </picture>
-      <br />
       <p>
         {t(
           "Under the Elasticsearch indexes a search interface is generated, and a set of indicator dashboards that allow visualizations on individual records of different agents of the Ecosystem.",

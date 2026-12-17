@@ -443,7 +443,7 @@ export default function FaqPage() {
         <div
           className="container small text-muted"
           dangerouslySetInnerHTML={{
-            __html: `© <span id="year">2025</span> BrCris · ${t("Informative content")}. <span class="d-block d-sm-inline"> ${t("Learn more at")} <a href="https://brcris.ibict.br/" target="_blank" rel="noopener noreferrer">brcris.ibict.br</a>.</span>`,
+            __html: `© <span id="year">2025</span> BrCris · ${t("Informative content")}. <span class="d-block d-sm-inline"> ${t("Learn more at")} <a href="https://brcris.ibict.br/" target="_blank" rel="noopener noreferrer">brcris.ibict.br<span class="visually-hidden"> ${t("common:(opens in a new tab)")}</span></a>.</span>`,
           }}
         />
       </div>
